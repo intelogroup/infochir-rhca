@@ -1,17 +1,32 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookMarked } from "lucide-react";
+import { BookMarked, FileText } from "lucide-react";
 
 /**
  * ADDENDUM section requested by the InfoChir secretariat (ADCH v2,
  * 2026-10-17): three supplementary chapters that sit outside the
- * 24-chapter Sommaire. None of them has a file yet; "Éthique en
- * chirurgie" is explicitly in preparation in the secretariat's note.
+ * 24-chapter Sommaire. "Éthique en chirurgie" was explicitly in
+ * preparation in the secretariat's note; its chapter (Gérald LEREBOURS,
+ * MD, "ÉTHIQUE", édition du 5 novembre 2026) was sent on 2026-11-09 and
+ * is installed under public/docs/. The other two chapters still have
+ * no file.
  */
-const ADDENDUM_CHAPTERS = [
+type AddendumChapter = {
+  title: string;
+  inPreparation: boolean;
+  pdfUrl?: string;
+  pdfLabel?: string;
+};
+
+const ADDENDUM_CHAPTERS: AddendumChapter[] = [
   { title: "Transplantation", inPreparation: false },
   { title: "Recherche chirurgicale", inPreparation: false },
-  { title: "Éthique en chirurgie", inPreparation: true },
+  {
+    title: "Éthique en chirurgie",
+    inPreparation: false,
+    pdfUrl: "/docs/adc-ethique-05-11-26.pdf",
+    pdfLabel: "Édition du 5 novembre 2026 · Gérald LEREBOURS, MD",
+  },
 ];
 
 export const ADCAddendum = () => (
@@ -36,6 +51,24 @@ export const ADCAddendum = () => (
               >
                 En préparation
               </Badge>
+            )}
+            {chapter.pdfUrl && (
+              <>
+                {chapter.pdfLabel && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {chapter.pdfLabel}
+                  </p>
+                )}
+                <a
+                  href={chapter.pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                >
+                  <FileText className="h-4 w-4" />
+                  Ouvrir le PDF
+                </a>
+              </>
             )}
           </CardContent>
         </Card>

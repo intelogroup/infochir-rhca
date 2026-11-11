@@ -67,9 +67,11 @@ const IndexMedicus = () => {
                   Fichier AUTEURS · 10/10/26
                 </a>
               </Button>
-              <Button variant="outline" size="sm" disabled className="w-full sm:w-auto">
-                <FileText className="h-4 w-4" />
-                Fichier ARTICLES · bientôt disponible
+              <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
+                <a href="/docs/articles-index-medicus-2026-10-19.pdf" target="_blank" rel="noopener noreferrer">
+                  <FileText className="h-4 w-4" />
+                  Fichier ARTICLES · 19/10/26
+                </a>
               </Button>
             </div>
           </div>
