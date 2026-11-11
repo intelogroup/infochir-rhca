@@ -81,6 +81,26 @@ describe("ADCH v2 — Addendum", () => {
     expect(addendum).toContain("Recherche chirurgicale");
     expect(addendum).toContain("Éthique en chirurgie");
   });
+
+  test("Éthique card links the installed chapter PDF, no longer in preparation", () => {
+    const addendum = read("src/components/adc/ADCAddendum.tsx");
+    expect(addendum).toContain('pdfUrl: "/docs/adc-ethique-05-11-26.pdf"');
+
+    // The Éthique entry itself must not carry the in-preparation flag.
+    const ethIdx = addendum.indexOf("Éthique en chirurgie");
+    const entry = addendum.slice(
+      addendum.lastIndexOf("{", ethIdx),
+      addendum.indexOf("}", ethIdx)
+    );
+    expect(entry).not.toContain("inPreparation: true");
+
+    // The target file really is installed and really is a PDF.
+    const filePath = join(root, "public", "docs", "adc-ethique-05-11-26.pdf");
+    expect(existsSync(filePath)).toBe(true);
+    expect(statSync(filePath).size).toBeGreaterThan(50_000);
+    const header = readFileSync(filePath).subarray(0, 5).toString("latin1");
+    expect(header).toBe("%PDF-");
+  });
 });
 
 describe("ADCH — En préparation cards never throw", () => {

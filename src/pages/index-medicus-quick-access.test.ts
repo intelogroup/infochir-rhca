@@ -1,14 +1,15 @@
 import { expect, test, describe } from "bun:test";
-import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 // Regression guard for the Index Medicus "Accès rapide aux fichiers" strip
 // — the feature the client (InfoChir secretariat) explicitly requested.
-// The strip is hard-coded JSX, so the testable contract is: the AUTEURS
-// button's target is the dated file actually installed under public/, the
-// button is enabled, and ARTICLES stays a disabled, link-less button while
-// no ARTICLES file is installed. If someone renames/removes the installed
-// PDF, or enables ARTICLES without a file, this fails loudly.
+// The strip is hard-coded JSX, so the testable contract is: each button's
+// target is the dated file actually installed under public/ and the button
+// is enabled. AUTEURS was installed 2026-10-10; ARTICLES stayed disabled
+// until the secretariat sent the file, installed 2026-11-11 (edition of
+// 2026-10-19). If someone renames/removes an installed PDF, or disables a
+// button whose file exists, this fails loudly.
 
 const pageSource = readFileSync(join(import.meta.dir, "IndexMedicus.tsx"), "utf-8");
 const publicDir = join(import.meta.dir, "..", "..", "public");
@@ -37,17 +38,27 @@ describe("Index Medicus quick-access strip", () => {
     expect(header).toBe("%PDF-");
   });
 
-  test("ARTICLES button stays disabled with no link while no ARTICLES file is installed", () => {
+  test("ARTICLES button is enabled and targets the installed dated PDF", () => {
     const labelIdx = pageSource.indexOf("Fichier ARTICLES");
     expect(labelIdx).toBeGreaterThan(-1);
 
+    // The link is the dated 2026-10-19 install and the label agrees.
+    expect(pageSource).toContain(
+      'href="/docs/articles-index-medicus-2026-10-19.pdf"'
+    );
+    expect(pageSource).toContain("Fichier ARTICLES · 19/10/26");
+    expect(pageSource).not.toContain("bientôt disponible");
+
+    // The ARTICLES button itself is not disabled (its <Button> wraps the <a>).
     const btnStart = pageSource.lastIndexOf("<Button", labelIdx);
     const btnTag = pageSource.slice(btnStart, pageSource.indexOf(">", btnStart));
-    expect(btnTag).toContain("disabled");
+    expect(btnTag).not.toContain("disabled");
 
-    // No ARTICLES pdf is installed yet — if one appears in public/docs,
-    // the strip must be updated in the same change and this test revisited.
-    const docs = readdirSync(join(publicDir, "docs"));
-    expect(docs.filter((f) => /articles/i.test(f) && f.endsWith(".pdf"))).toEqual([]);
+    // The target file really is installed and really is a PDF.
+    const filePath = join(publicDir, "docs", "articles-index-medicus-2026-10-19.pdf");
+    expect(existsSync(filePath)).toBe(true);
+    expect(statSync(filePath).size).toBeGreaterThan(50_000);
+    const header = readFileSync(filePath).subarray(0, 5).toString("latin1");
+    expect(header).toBe("%PDF-");
   });
 });
