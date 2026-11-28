@@ -14,6 +14,7 @@ import Directives from '@/pages/Directives';
 import EditorialCommittee from '@/pages/EditorialCommittee';
 import Submission from '@/pages/Submission';
 import Donate from '@/pages/Donate';
+import Adhesion from '@/pages/Adhesion';
 import Opportunities from '@/pages/Opportunities';
 import NotFound from '@/pages/NotFound';
 import TriggerUploads from '@/pages/TriggerUploads';
@@ -51,6 +52,7 @@ export const AppRoutes = () => {
         <Route path="editorial-committee" element={<EditorialCommittee />} />
         <Route path="submission" element={<Submission />} />
         <Route path="donate" element={<Donate />} />
+        <Route path="adhesion" element={<Adhesion />} />
         <Route path="opportunities" element={<Opportunities />} />
         <Route path="trigger-uploads" element={<TriggerUploads />} />
         <Route path="articles/:id" element={<ArticleDetail />} />
