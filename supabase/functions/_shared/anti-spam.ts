@@ -13,7 +13,7 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const admin = () => createClient(supabaseUrl, serviceRoleKey);
 
 export interface GuardInput {
-  form: "newsletter" | "contact";
+  form: "newsletter" | "contact" | "adhesion";
   name?: string;
   email?: string;
   phone?: string;
