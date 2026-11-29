@@ -100,6 +100,30 @@ describe("submit-adhesion — bundle completeness", () => {
   });
 });
 
+describe("submit-adhesion — store-first, Gmail relay fallback (2026-11-28)", () => {
+  test("the filing is inserted into adhesion_submissions", () => {
+    expect(fnSource).toContain('.from("adhesion_submissions")');
+    expect(fnSource).toContain(".insert({");
+    expect(fnSource).toContain("SUPABASE_SERVICE_ROLE_KEY");
+  });
+
+  test("the insert happens before the first email send", () => {
+    const insertIdx = fnSource.indexOf('.from("adhesion_submissions")');
+    const sendIdx = fnSource.indexOf("sendEmail(");
+    expect(insertIdx).toBeGreaterThan(-1);
+    expect(sendIdx).toBeGreaterThan(insertIdx);
+  });
+
+  test("a stored filing succeeds even when email delivery fails", () => {
+    expect(fnSource).toContain("emailed: false");
+    expect(fnSource).toContain("relay will cover it");
+  });
+
+  test("successful email delivery stamps emailed_at so the relay skips the row", () => {
+    expect(fnSource).toContain("emailed_at: new Date().toISOString()");
+  });
+});
+
 describe("submit-adhesion — slug consistency", () => {
   test("page invoke slug, function folder and config section all agree", () => {
     expect(pageSource).toContain('"submit-adhesion"');
