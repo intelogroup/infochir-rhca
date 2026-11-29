@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.48.1";
 import { corsHeaders, handleCors } from "../_shared/cors.ts";
 import { guardSubmission, blockedResponse, escapeHtml } from "../_shared/anti-spam.ts";
 import { sendEmail } from "../_shared/email-sender.ts";
@@ -59,6 +60,40 @@ serve(async (req: Request): Promise<Response> => {
       t: data.t,
     });
     if (!guard.ok) return blockedResponse(corsHeaders);
+
+    // Store first (2026-11-28, Jim's word): a filing must never depend on
+    // the email provider being up. The row is the record; email is one
+    // delivery path, and the Gmail relay covers rows email could not send.
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL") || "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || ""
+    );
+    const { data: stored, error: storeError } = await supabase
+      .from("adhesion_submissions")
+      .insert({
+        nom: data.nom,
+        profession: data.profession || null,
+        institution: data.institution || null,
+        pays_ville: data.paysVille || null,
+        telephone: data.telephone || null,
+        email: data.email,
+        type_adhesion: data.typeAdhesion === "renouvellement"
+          ? "Renouvellement / réengagement"
+          : "Nouveau membre",
+        domaines: data.domaines || [],
+        disponibilites: data.disponibilites || [],
+        competences: data.competences || null,
+        fait_a: data.faitA || null,
+      })
+      .select("id")
+      .single();
+    if (storeError || !stored) {
+      console.error("[submit-adhesion] Store failed:", storeError);
+      return new Response(
+        JSON.stringify({ success: false, error: "Failed to store the filing" }),
+        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
 
     const typeLabel = data.typeAdhesion === "renouvellement"
       ? "Renouvellement / réengagement"
@@ -132,11 +167,19 @@ serve(async (req: Request): Promise<Response> => {
     }
 
     if (sentCount === 0) {
+      // Stored but not emailed: still a success for the applicant — the
+      // Gmail relay picks up rows with emailed_at null and delivers them.
+      console.warn("[submit-adhesion] Stored, email delivery failed; relay will cover it");
       return new Response(
-        JSON.stringify({ success: false, error: "Failed to send notifications" }),
-        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        JSON.stringify({ success: true, stored: true, emailed: false }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
+
+    await supabase
+      .from("adhesion_submissions")
+      .update({ emailed_at: new Date().toISOString() })
+      .eq("id", stored.id);
 
     await delay(600);
     await sendEmail(
