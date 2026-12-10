@@ -78,7 +78,7 @@ serve(async (req: Request): Promise<Response> => {
         telephone: data.telephone || null,
         email: data.email,
         type_adhesion: data.typeAdhesion === "renouvellement"
-          ? "Renouvellement / réengagement"
+          ? "Renouvellement d'engagement"
           : "Nouveau membre",
         domaines: data.domaines || [],
         disponibilites: data.disponibilites || [],
@@ -96,7 +96,7 @@ serve(async (req: Request): Promise<Response> => {
     }
 
     const typeLabel = data.typeAdhesion === "renouvellement"
-      ? "Renouvellement / réengagement"
+      ? "Renouvellement d'engagement"
       : "Nouveau membre";
     const when = new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium" });
 
