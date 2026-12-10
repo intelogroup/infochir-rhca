@@ -3,10 +3,13 @@ import { readFileSync, existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 // Regression guard for the /adhesion page Jim approved 2026-11-28:
-// both routes must stay on the page — the downloadable official form
-// (17 novembre 2026) to fill, sign and email to Dr Télémaque, and the
-// online filing form — and "Devenir membre" must stay in the footer
-// rapid links pointing at /adhesion.
+// both routes must stay on the page — the downloadable official forms
+// to fill, sign and email to Dr Télémaque, and the online filing form —
+// and "Devenir membre" must stay in the footer rapid links pointing at
+// /adhesion. Downloads updated 2026-12-09 (Jim's word): the single
+// combined Nov 17 form is replaced by the two December 2026 documents —
+// formulaire d'adhésion (new members) and formulaire de renouvellement
+// d'engagement (current members).
 
 const repoRoot = join(import.meta.dir, "..", "..");
 const pageSource = readFileSync(join(import.meta.dir, "Adhesion.tsx"), "utf-8");
@@ -25,15 +28,26 @@ describe("Adhesion page", () => {
     expect(footerSource).toContain('{ name: "Devenir membre", href: "/adhesion" }');
   });
 
-  test("download route targets the installed dated form and names Télémaque's email", () => {
-    expect(pageSource).toContain("/docs/formulaire-adhesion-infochir-2026-11-17.pdf");
+  test("download route targets both December 2026 forms and names Télémaque's email", () => {
     expect(pageSource).toContain("tlmq15@gmail.com");
-    const pdf = join(repoRoot, "public", "docs", "formulaire-adhesion-infochir-2026-11-17.pdf");
-    expect(existsSync(pdf)).toBe(true);
-    expect(statSync(pdf).size).toBeGreaterThan(10_000);
-    expect(readFileSync(pdf).subarray(0, 5).toString("latin1")).toBe("%PDF-");
-    const docx = join(repoRoot, "public", "docs", "formulaire-adhesion-infochir-2026-11-17.docx");
-    expect(existsSync(docx)).toBe(true);
+    for (const name of [
+      "formulaire-adhesion-infochir-dec-2026",
+      "formulaire-renouvellement-infochir-dec-2026",
+    ]) {
+      expect(pageSource).toContain(`/docs/${name}.pdf`);
+      expect(pageSource).toContain(`/docs/${name}.docx`);
+      const pdf = join(repoRoot, "public", "docs", `${name}.pdf`);
+      expect(existsSync(pdf)).toBe(true);
+      expect(statSync(pdf).size).toBeGreaterThan(10_000);
+      expect(readFileSync(pdf).subarray(0, 5).toString("latin1")).toBe("%PDF-");
+      const docx = join(repoRoot, "public", "docs", `${name}.docx`);
+      expect(existsSync(docx)).toBe(true);
+      expect(statSync(docx).size).toBeGreaterThan(10_000);
+    }
+    // The replaced November 2026 combined form is gone from the downloads.
+    expect(
+      existsSync(join(repoRoot, "public", "docs", "formulaire-adhesion-infochir-2026-11-17.pdf"))
+    ).toBe(false);
   });
 
   test("online form carries the document's sections and submits to submit-adhesion", () => {
