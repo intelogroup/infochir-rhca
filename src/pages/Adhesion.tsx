@@ -200,9 +200,10 @@ const Adhesion = () => {
               {!sent && (
                 <div className="mb-8 space-y-3">
                   <h3 className="font-semibold">Type de demande</h3>
-                  <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted p-1" role="group" aria-label="Type de demande">
+                  <div className="grid grid-cols-1 gap-2 rounded-lg bg-muted p-1 sm:grid-cols-2" role="group" aria-label="Type de demande">
                     <Button
                       type="button"
+                      className="h-auto whitespace-normal py-2 leading-snug"
                       variant={typeAdhesion === "nouveau" ? "default" : "ghost"}
                       onClick={() => setTypeAdhesion("nouveau")}
                       aria-pressed={typeAdhesion === "nouveau"}
@@ -211,6 +212,7 @@ const Adhesion = () => {
                     </Button>
                     <Button
                       type="button"
+                      className="h-auto whitespace-normal py-2 leading-snug"
                       variant={typeAdhesion === "renouvellement" ? "default" : "ghost"}
                       onClick={() => setTypeAdhesion("renouvellement")}
                       aria-pressed={typeAdhesion === "renouvellement"}

@@ -76,6 +76,14 @@ describe("Adhesion page", () => {
     expect(pageSource).not.toContain("Renouvellement / réengagement");
   });
 
+  test("toggle stacks on mobile so both labels fit (Jim, 2026-12-09)", () => {
+    // Phone check found the two options forced into one row: the long
+    // "Renouvellement d'engagement" label was clipped under the selected pill.
+    expect(pageSource).toContain("grid grid-cols-1 gap-2 rounded-lg bg-muted p-1 sm:grid-cols-2");
+    expect(pageSource).toContain("h-auto whitespace-normal py-2 leading-snug");
+    expect(pageSource).not.toContain("grid grid-cols-2 gap-2 rounded-lg bg-muted");
+  });
+
   test("download card's email button reads 'Envoyer par email' (Jim, 2026-12-09)", () => {
     expect(pageSource).toContain("Envoyer par email");
     expect(pageSource).not.toContain("Envoyer au Dr Télémaque");
