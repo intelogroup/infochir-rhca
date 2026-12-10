@@ -104,7 +104,11 @@ const Adhesion = () => {
       });
       if (error || !data?.success) throw new Error(error?.message || "send failed");
       setSent(true);
-      toast.success("Votre demande d'adhésion a été envoyée au secrétariat");
+      toast.success(
+        typeAdhesion === "nouveau"
+          ? "Votre demande d'adhésion a été envoyée au secrétariat"
+          : "Votre demande de renouvellement d'engagement a été envoyée au secrétariat"
+      );
     } catch {
       toast.error(
         "L'envoi en ligne n'a pas abouti. Vous pouvez télécharger le formulaire, le remplir et l'envoyer par e-mail au Dr Télémaque."
@@ -118,7 +122,7 @@ const Adhesion = () => {
     <MainLayout>
       <SEO
         title="Devenir membre | Info CHIR"
-        description="Rejoignez INFOCHIR/RHCA : remplissez le formulaire d'adhésion en ligne, ou téléchargez le formulaire officiel du 17 novembre 2026 et envoyez-le signé au secrétariat."
+        description="Rejoignez INFOCHIR/RHCA : remplissez le formulaire d'adhésion ou de renouvellement d'engagement en ligne, ou téléchargez les formulaires officiels de décembre 2026 et envoyez-les signés au secrétariat."
         path="/adhesion"
       />
       <PageHeader
@@ -184,15 +188,43 @@ const Adhesion = () => {
               <div className="flex flex-wrap gap-3">
                 <Button asChild variant="outline">
                   <a href={`mailto:${TELEMAQUE_EMAIL}?subject=${encodeURIComponent("Formulaire d'adhésion INFOCHIR/RHCA")}`}>
-                    <Mail className="mr-2 h-4 w-4" /> Envoyer au Dr Télémaque
+                    <Mail className="mr-2 h-4 w-4" /> Envoyer par email
                   </a>
                 </Button>
               </div>
             </div>
 
-            {/* Route 2 — online filing */}
+            {/* Route 2 — online filing, with the adhésion / renouvellement toggle */}
             <div className="rounded-lg border border-border bg-card p-8">
               <h2 className="text-xl font-semibold mb-6">Adhésion en ligne</h2>
+              {!sent && (
+                <div className="mb-8 space-y-3">
+                  <h3 className="font-semibold">Type de demande</h3>
+                  <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted p-1" role="group" aria-label="Type de demande">
+                    <Button
+                      type="button"
+                      variant={typeAdhesion === "nouveau" ? "default" : "ghost"}
+                      onClick={() => setTypeAdhesion("nouveau")}
+                      aria-pressed={typeAdhesion === "nouveau"}
+                    >
+                      Nouvelle adhésion
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={typeAdhesion === "renouvellement" ? "default" : "ghost"}
+                      onClick={() => setTypeAdhesion("renouvellement")}
+                      aria-pressed={typeAdhesion === "renouvellement"}
+                    >
+                      Renouvellement d'engagement
+                    </Button>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {typeAdhesion === "nouveau"
+                      ? "Vous rejoignez INFOCHIR/RHCA pour la première fois : remplissez le formulaire d'adhésion ci-dessous."
+                      : "Vous êtes déjà membre : remplissez le formulaire de renouvellement d'engagement ci-dessous."}
+                  </p>
+                </div>
+              )}
               {sent ? (
                 <div className="flex items-start gap-3 rounded-md bg-primary/5 p-4">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 text-primary" />
@@ -233,16 +265,12 @@ const Adhesion = () => {
                   </div>
 
                   <div className="space-y-3">
-                    <h3 className="font-semibold">Type d'adhésion souhaité</h3>
-                    <div className="space-y-2">
-                      <CheckRow id="type-nouveau" label="Nouveau membre" checked={typeAdhesion === "nouveau"} onChange={() => setTypeAdhesion("nouveau")} />
-                      <CheckRow id="type-renouvellement" label="Renouvellement / réengagement" checked={typeAdhesion === "renouvellement"} onChange={() => setTypeAdhesion("renouvellement")} />
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
                     <h3 className="font-semibold">Domaines d'intérêt et d'implication</h3>
-                    <p className="text-sm text-muted-foreground">Je souhaite contribuer principalement aux activités suivantes :</p>
+                    <p className="text-sm text-muted-foreground">
+                      {typeAdhesion === "nouveau"
+                        ? "Je souhaite contribuer principalement aux productions suivantes :"
+                        : "Je contribue actuellement ou souhaite contribuer principalement aux productions suivantes :"}
+                    </p>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {DOMAINES.map((d) => (
                         <CheckRow key={d} id={`domaine-${d}`} label={d} checked={domaines.includes(d)} onChange={() => setDomaines(toggle(domaines, d))} />
@@ -255,7 +283,9 @@ const Adhesion = () => {
 
                   <div className="space-y-3">
                     <h3 className="font-semibold">Disponibilité et engagement</h3>
-                    <p className="text-sm text-muted-foreground">Je suis disposé(e) à :</p>
+                    <p className="text-sm text-muted-foreground">
+                      {typeAdhesion === "nouveau" ? "Je suis disposé(e) à :" : "Je suis disposé(e) à continuer à :"}
+                    </p>
                     <div className="space-y-2">
                       {DISPONIBILITES.map((d) => (
                         <CheckRow key={d} id={`dispo-${d}`} label={d} checked={disponibilites.includes(d)} onChange={() => setDisponibilites(toggle(disponibilites, d))} />
@@ -268,20 +298,18 @@ const Adhesion = () => {
                       value={competences}
                       onChange={(e) => setCompetences(e.target.value)}
                       rows={4}
-                      placeholder="Les compétences, expériences ou domaines avec lesquels vous souhaitez contribuer au développement de l'institution"
+                      placeholder={typeAdhesion === "nouveau"
+                        ? "Les compétences, expériences ou domaines avec lesquels vous souhaitez contribuer au développement de l'institution"
+                        : "Les compétences, expériences ou domaines avec lesquels vous souhaitez continuer à contribuer au développement de l'institution"}
                     />
                   </Field>
 
                   <div className="space-y-3">
                     <h3 className="font-semibold">Engagement du membre</h3>
                     <p className="text-sm text-muted-foreground">
-                      Je sollicite mon adhésion / je renouvelle mon engagement au sein
-                      d'INFOCHIR/RHCA. Je reconnais adhérer aux objectifs scientifiques,
-                      académiques et institutionnels de l'Organisation et je m'engage à
-                      respecter ses valeurs et orientations, à participer, sauf cas de force
-                      majeure, aux assemblées générales et activités collectives, et à
-                      favoriser un esprit de collaboration, de rigueur scientifique et de
-                      solidarité institutionnelle.
+                      {typeAdhesion === "nouveau"
+                        ? "Étant bien imbu/e de la mission et de la vision de l'Association INFOCHIR/RHCA, considérant que c'est une opportunité pour moi d'apporter ma contribution au développement de la production médicale scientifique en Haïti, par la présente, je sollicite mon adhésion au sein de l'Association. Je reconnais adhérer aux objectifs scientifiques, académiques et institutionnels de l'Association et je m'engage à respecter ses valeurs et orientations, à participer, sauf cas de force majeure, aux assemblées générales et activités collectives, et à favoriser un esprit de collaboration, de rigueur scientifique et de solidarité institutionnelle."
+                        : "Étant bien imbu/e de la mission et de la vision de l'Association INFOCHIR/RHCA, considérant que c'est une opportunité pour moi de continuer à apporter ma contribution au développement de la production médicale scientifique en Haïti, par la présente, je renouvelle mon adhésion à l'Association. Je reconnais adhérer aux objectifs scientifiques, académiques et institutionnels de l'Association et je m'engage à respecter ses valeurs et orientations, à participer, sauf cas de force majeure, aux assemblées générales et activités collectives, et à favoriser un esprit de collaboration, de rigueur scientifique et de solidarité institutionnelle."}
                     </p>
                     <Field label="Fait à">
                       <Input value={faitA} onChange={(e) => setFaitA(e.target.value)} placeholder="Ville" />
@@ -301,7 +329,11 @@ const Adhesion = () => {
                   />
 
                   <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-                    {isSubmitting ? "Envoi en cours…" : "Envoyer ma demande d'adhésion"}
+                    {isSubmitting
+                      ? "Envoi en cours…"
+                      : typeAdhesion === "nouveau"
+                        ? "Envoyer ma demande d'adhésion"
+                        : "Envoyer mon renouvellement d'engagement"}
                   </Button>
                 </form>
               )}

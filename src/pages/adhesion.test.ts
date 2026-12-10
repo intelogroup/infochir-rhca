@@ -53,7 +53,6 @@ describe("Adhesion page", () => {
   test("online form carries the document's sections and submits to submit-adhesion", () => {
     for (const section of [
       "Informations générales",
-      "Type d'adhésion souhaité",
       "Domaines d'intérêt et d'implication",
       "Disponibilité et engagement",
       "Compétences ou contributions particulières",
@@ -63,6 +62,23 @@ describe("Adhesion page", () => {
       expect(pageSource).toContain(section);
     }
     expect(pageSource).toContain('"submit-adhesion"');
+  });
+
+  test("online form toggles between adhésion and renouvellement (Jim, 2026-12-09)", () => {
+    expect(pageSource).toContain("Nouvelle adhésion");
+    expect(pageSource).toContain("Renouvellement d'engagement");
+    expect(pageSource).toContain('setTypeAdhesion("renouvellement")');
+    expect(pageSource).toContain("je renouvelle mon adhésion");
+    expect(pageSource).toContain("Je suis disposé(e) à continuer à :");
+    expect(pageSource).toContain("Envoyer mon renouvellement d'engagement");
+    // The old mid-form checkbox type section is gone.
+    expect(pageSource).not.toContain("Type d'adhésion souhaité");
+    expect(pageSource).not.toContain("Renouvellement / réengagement");
+  });
+
+  test("download card's email button reads 'Envoyer par email' (Jim, 2026-12-09)", () => {
+    expect(pageSource).toContain("Envoyer par email");
+    expect(pageSource).not.toContain("Envoyer au Dr Télémaque");
   });
 
   test("edge function files to Télémaque", () => {
