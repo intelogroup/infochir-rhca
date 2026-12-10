@@ -84,6 +84,13 @@ describe("Adhesion page", () => {
     expect(pageSource).not.toContain("grid grid-cols-2 gap-2 rounded-lg bg-muted");
   });
 
+  test("download buttons can wrap so they never cross the card edge (Jim, 2026-12-09)", () => {
+    // Mac-Chrome check at 390px: the renouvellement buttons were content-width
+    // with nowrap text and extended 23-33px past the card's right edge.
+    const wrapClass = "h-auto max-w-full whitespace-normal py-2.5 text-left leading-snug";
+    expect(pageSource.split(wrapClass).length - 1).toBe(4);
+  });
+
   test("download card's email button reads 'Envoyer par email' (Jim, 2026-12-09)", () => {
     expect(pageSource).toContain("Envoyer par email");
     expect(pageSource).not.toContain("Envoyer au Dr Télémaque");
