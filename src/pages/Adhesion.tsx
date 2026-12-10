@@ -158,12 +158,12 @@ const Adhesion = () => {
               <div className="space-y-3">
                 <p className="text-sm font-medium">Nouveau membre — formulaire d'adhésion</p>
                 <div className="flex flex-wrap gap-3">
-                  <Button asChild>
+                  <Button asChild className="h-auto max-w-full whitespace-normal py-2.5 text-left leading-snug">
                     <a href={ADHESION_PDF_HREF} download>
                       Télécharger le formulaire d'adhésion (PDF)
                     </a>
                   </Button>
-                  <Button asChild variant="outline">
+                  <Button asChild variant="outline" className="h-auto max-w-full whitespace-normal py-2.5 text-left leading-snug">
                     <a href={ADHESION_DOCX_HREF} download>
                       Télécharger le formulaire d'adhésion (Word)
                     </a>
@@ -173,12 +173,12 @@ const Adhesion = () => {
               <div className="space-y-3">
                 <p className="text-sm font-medium">Membre actuel — formulaire de renouvellement d'engagement</p>
                 <div className="flex flex-wrap gap-3">
-                  <Button asChild>
+                  <Button asChild className="h-auto max-w-full whitespace-normal py-2.5 text-left leading-snug">
                     <a href={RENOUVELLEMENT_PDF_HREF} download>
                       Télécharger le formulaire de renouvellement (PDF)
                     </a>
                   </Button>
-                  <Button asChild variant="outline">
+                  <Button asChild variant="outline" className="h-auto max-w-full whitespace-normal py-2.5 text-left leading-snug">
                     <a href={RENOUVELLEMENT_DOCX_HREF} download>
                       Télécharger le formulaire de renouvellement (Word)
                     </a>
