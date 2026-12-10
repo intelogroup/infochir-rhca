@@ -11,8 +11,10 @@ import { SEO } from "@/components/seo/SEO";
 import { supabase } from "@/integrations/supabase/client";
 import { Download, Mail, CheckCircle2 } from "lucide-react";
 
-export const ADHESION_PDF_HREF = "/docs/formulaire-adhesion-infochir-2026-11-17.pdf";
-export const ADHESION_DOCX_HREF = "/docs/formulaire-adhesion-infochir-2026-11-17.docx";
+export const ADHESION_PDF_HREF = "/docs/formulaire-adhesion-infochir-dec-2026.pdf";
+export const ADHESION_DOCX_HREF = "/docs/formulaire-adhesion-infochir-dec-2026.docx";
+export const RENOUVELLEMENT_PDF_HREF = "/docs/formulaire-renouvellement-infochir-dec-2026.pdf";
+export const RENOUVELLEMENT_DOCX_HREF = "/docs/formulaire-renouvellement-infochir-dec-2026.docx";
 export const TELEMAQUE_EMAIL = "tlmq15@gmail.com";
 
 const DOMAINES = [
@@ -124,7 +126,7 @@ const Adhesion = () => {
         align="left"
         variant="brand"
         title="Devenir membre d'INFOCHIR/RHCA"
-        description="Formulaire d'adhésion et de réengagement des membres (17 novembre 2026). Deux voies au choix : le dépôt en ligne ci-dessous, ou le formulaire officiel à télécharger, remplir, signer et envoyer par e-mail."
+        description="Formulaires d'adhésion et de renouvellement d'engagement des membres (décembre 2026). Deux voies au choix : le dépôt en ligne ci-dessous, ou le formulaire officiel à télécharger, remplir, signer et envoyer par e-mail."
       />
 
       <section className="section">
@@ -149,17 +151,37 @@ const Adhesion = () => {
                 . C'est cette copie signée que le président ratifie, avec sa signature
                 scellée, pour accepter l'adhésion.
               </p>
+              <div className="space-y-3">
+                <p className="text-sm font-medium">Nouveau membre — formulaire d'adhésion</p>
+                <div className="flex flex-wrap gap-3">
+                  <Button asChild>
+                    <a href={ADHESION_PDF_HREF} download>
+                      Télécharger le formulaire d'adhésion (PDF)
+                    </a>
+                  </Button>
+                  <Button asChild variant="outline">
+                    <a href={ADHESION_DOCX_HREF} download>
+                      Télécharger le formulaire d'adhésion (Word)
+                    </a>
+                  </Button>
+                </div>
+              </div>
+              <div className="space-y-3">
+                <p className="text-sm font-medium">Membre actuel — formulaire de renouvellement d'engagement</p>
+                <div className="flex flex-wrap gap-3">
+                  <Button asChild>
+                    <a href={RENOUVELLEMENT_PDF_HREF} download>
+                      Télécharger le formulaire de renouvellement (PDF)
+                    </a>
+                  </Button>
+                  <Button asChild variant="outline">
+                    <a href={RENOUVELLEMENT_DOCX_HREF} download>
+                      Télécharger le formulaire de renouvellement (Word)
+                    </a>
+                  </Button>
+                </div>
+              </div>
               <div className="flex flex-wrap gap-3">
-                <Button asChild>
-                  <a href={ADHESION_PDF_HREF} download>
-                    Télécharger le formulaire (PDF)
-                  </a>
-                </Button>
-                <Button asChild variant="outline">
-                  <a href={ADHESION_DOCX_HREF} download>
-                    Télécharger le formulaire (Word)
-                  </a>
-                </Button>
                 <Button asChild variant="outline">
                   <a href={`mailto:${TELEMAQUE_EMAIL}?subject=${encodeURIComponent("Formulaire d'adhésion INFOCHIR/RHCA")}`}>
                     <Mail className="mr-2 h-4 w-4" /> Envoyer au Dr Télémaque
