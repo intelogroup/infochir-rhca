@@ -49,6 +49,11 @@ export const AppRoutes = () => {
         <Route path="index-medicus" element={<IndexMedicus />} />
         <Route path="annuaire" element={<Annuaire />} />
         <Route path="directives" element={<Directives />} />
+        {/* Aliases for the per-publication directives URLs that sidebars
+            linked to for years — they must never land on the 404 page. */}
+        <Route path="rhca/directives" element={<Directives />} />
+        <Route path="igm/directives" element={<Directives />} />
+        <Route path="atlas/directives" element={<Directives />} />
         <Route path="editorial-committee" element={<EditorialCommittee />} />
         <Route path="submission" element={<Submission />} />
         <Route path="donate" element={<Donate />} />

@@ -31,7 +31,7 @@ export const RHCASidebar = () => {
         description="Consultez nos directives pour la soumission d'articles et la préparation des manuscrits."
         buttonText="Voir les directives"
         buttonVariant="outline"
-        buttonLink="/rhca/directives"
+        buttonLink="/directives"
       />
 
       <SidebarCard
