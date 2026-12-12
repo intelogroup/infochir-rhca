@@ -6,6 +6,7 @@ import { CarouselSection } from "@/components/home/CarouselSection";
 import { SponsorsSection } from "@/components/home/SponsorsSection"; 
 import { StatsSection } from "@/components/home/StatsSection";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
+import { MembershipBanner } from "@/components/shared/MembershipBanner";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { createLogger } from "@/lib/error-logger";
@@ -146,7 +147,11 @@ const Home = () => {
       <ErrorBoundary name="home-hero">
         <HeroSection />
       </ErrorBoundary>
-      
+
+      <ErrorBoundary name="home-membership-banner">
+        <MembershipBanner />
+      </ErrorBoundary>
+
       <ErrorBoundary name="home-carousel">
         <CarouselSection />
       </ErrorBoundary>

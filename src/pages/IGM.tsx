@@ -4,6 +4,7 @@ import { MainLayout } from "@/components/layouts/MainLayout";
 import { IGMHeader } from "@/components/igm/components/IGMHeader";
 import { IGMSidebar } from "@/components/igm/components/IGMSidebar";
 import { IssuesGridLayout } from "@/components/igm/components/layout/IssuesGridLayout";
+import { MembershipBanner } from "@/components/shared/MembershipBanner";
 import { ErrorBoundary } from "@/components/error-boundary/ErrorBoundary";
 import { SEO, collectionPageSchema } from "@/components/seo/SEO";
 
@@ -17,6 +18,7 @@ const IGM = () => {
       jsonLd={collectionPageSchema("Info Gazette Médicale", "Tous les numéros de l'Info Gazette Médicale publiés par Info CHIR.", "/igm")}
       />
       <div className="min-h-screen bg-background pt-[15px]">
+        <MembershipBanner />
         <IGMHeader />
 
         <div className="container mx-auto px-3 sm:px-6 lg:px-8 py-4 lg:py-8">
