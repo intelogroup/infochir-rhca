@@ -2,7 +2,7 @@ import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ArticleForm } from "@/components/admin/ArticleForm";
 import { ArticleFormData, Article } from "@/types/article";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -71,7 +71,7 @@ const ArticleEdit = () => {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <PageHeader 
+        <AdminPageHeader 
           title="Modification d'article" 
           description="Modifier les informations de l'article"
           backLink="/admin/articles"
@@ -86,7 +86,7 @@ const ArticleEdit = () => {
   if (error || !article) {
     return (
       <div className="space-y-6">
-        <PageHeader 
+        <AdminPageHeader 
           title="Modification d'article" 
           description="Modifier les informations de l'article"
           backLink="/admin/articles"
@@ -104,7 +104,7 @@ const ArticleEdit = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader 
+      <AdminPageHeader 
         title="Modification d'article" 
         description={`Modifier "${article.title}"`}
         backLink="/admin/articles"

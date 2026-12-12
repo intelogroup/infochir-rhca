@@ -3,7 +3,8 @@ import * as React from "react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { EmptyState } from "@/components/admin/EmptyState";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -67,22 +68,31 @@ const RecentEntries = () => {
       <CardDescription>Dernières additions à l'Index Medicus</CardDescription>
     </CardHeader>
     <CardContent>
-      <div className="space-y-3">
-        {entries.slice(0, 5).map((entry) => (
-          <div key={entry.id} className="flex items-center justify-between p-3 border rounded">
-            <div className="flex items-center gap-3">
-              <BookOpen className="h-4 w-4" />
-              <div>
-                <p className="font-medium">{entry.title}</p>
-                <div className="flex gap-2 mt-1">
-                  <Badge variant="outline">{entry.category}</Badge>
-                  <span className="text-xs text-muted-foreground">{entry.publication_date?.slice(0, 4)}</span>
+      {entries.length === 0 ? (
+        <EmptyState
+          icon={BookOpen}
+          message="Aucune entrée pour le moment"
+          actionLabel="Ajouter un article"
+          actionHref="/admin/articles/new"
+        />
+      ) : (
+        <ul className="divide-y divide-border">
+          {entries.slice(0, 5).map((entry) => (
+            <li key={entry.id} className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
+              <div className="flex items-center gap-3">
+                <BookOpen className="h-4 w-4" />
+                <div>
+                  <p className="font-medium">{entry.title}</p>
+                  <div className="flex gap-2 mt-1">
+                    <Badge variant="outline">{entry.category}</Badge>
+                    <span className="text-xs text-muted-foreground">{entry.publication_date?.slice(0, 4)}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        ))}
-      </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </CardContent>
   </Card>
   );
@@ -115,16 +125,15 @@ const IndexMedicusAdmin = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <PageHeader 
-          title="Index Medicus" 
-          description="Gestion de la base de données médicale"
-        />
+      <AdminPageHeader
+        title="Index Medicus"
+        description="Gestion de la base de données médicale"
+      >
         <Button>
           <Plus className="h-4 w-4 mr-2" />
           Nouvelle entrée
         </Button>
-      </div>
+      </AdminPageHeader>
 
       <IndexStats />
 

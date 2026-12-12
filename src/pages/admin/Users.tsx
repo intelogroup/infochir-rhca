@@ -3,7 +3,8 @@ import * as React from "react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { EmptyState } from "@/components/admin/EmptyState";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,29 +42,33 @@ const UsersList = () => {
       <CardDescription>Gérer les utilisateurs et leurs rôles</CardDescription>
     </CardHeader>
     <CardContent>
-      <div className="space-y-4">
-        {users.map((user) => (
-          <div key={user.id} className="flex items-center justify-between p-3 border rounded">
-            <div className="flex items-center gap-3">
-              <UsersIcon className="h-4 w-4" />
-              <div>
-                <p className="font-medium font-mono text-sm">{user.user_id}</p>
-                <div className="flex gap-2 mt-1">
-                  <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
-                    {user.role}
-                  </Badge>
-                  <Badge variant="outline">
-                    {user.created_at?.slice(0, 10)}
-                  </Badge>
+      {users.length === 0 ? (
+        <EmptyState icon={UsersIcon} message="Aucun utilisateur pour le moment" />
+      ) : (
+        <ul className="divide-y divide-border">
+          {users.map((user) => (
+            <li key={user.id} className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
+              <div className="flex items-center gap-3">
+                <UsersIcon className="h-4 w-4" />
+                <div>
+                  <p className="font-medium font-mono text-sm">{user.user_id}</p>
+                  <div className="flex gap-2 mt-1">
+                    <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
+                      {user.role}
+                    </Badge>
+                    <Badge variant="outline">
+                      {user.created_at?.slice(0, 10)}
+                    </Badge>
+                  </div>
                 </div>
               </div>
-            </div>
-            <Button variant="ghost" size="sm">
-              <Mail className="h-4 w-4" />
-            </Button>
-          </div>
-        ))}
-      </div>
+              <Button variant="ghost" size="sm">
+                <Mail className="h-4 w-4" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
     </CardContent>
   </Card>
   );
@@ -145,12 +150,10 @@ const Users = () => {
   const adminCount = roles.filter((r) => r.role === 'admin').length;
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <PageHeader 
-          title="Gestion des utilisateurs" 
-          description="Gérez les utilisateurs et leurs rôles"
-        />
-      </div>
+      <AdminPageHeader
+        title="Membres"
+        description="Gérez les utilisateurs et leurs rôles"
+      />
 
       {/* Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

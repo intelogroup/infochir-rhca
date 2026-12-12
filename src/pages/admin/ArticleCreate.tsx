@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ArticleForm } from "@/components/admin/ArticleForm";
 
 const ArticleCreate = () => {
@@ -11,10 +11,10 @@ const ArticleCreate = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader 
+      <AdminPageHeader 
         title="Créer un nouvel article" 
         description="Ajouter un article à la base de données"
-        backLink="/admin/content"
+        backLink="/admin/articles"
       />
       
       <div className="max-w-4xl">

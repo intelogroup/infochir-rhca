@@ -1,6 +1,7 @@
 
 import * as React from "react";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import EmailSettings from "./EmailSettings";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -128,8 +129,8 @@ const QuickActions = () => {
 const Settings = () => {
   return (
     <div className="space-y-6">
-      <PageHeader 
-        title="Paramètres" 
+      <AdminPageHeader
+        title="Réglages"
         description="Configuration du système"
       />
 
@@ -149,6 +150,15 @@ const Settings = () => {
         <div className="space-y-6">
           <QuickActions />
         </div>
+      </div>
+
+      {/* Email section (same content as the standalone /admin/email-settings page) */}
+      <div className="space-y-4">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <Mail className="h-5 w-5" />
+          Email
+        </h2>
+        <EmailSettings embedded />
       </div>
     </div>
   );

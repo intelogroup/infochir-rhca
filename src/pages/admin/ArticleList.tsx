@@ -1,15 +1,14 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { EmptyState } from "@/components/admin/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Edit, Plus, Search, Calendar, User, Trash2, Sparkles } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AIIssueUploader } from "@/components/admin/AIIssueUploader";
+import { Edit, Plus, Search, Trash2, Sparkles, FileText } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { toast } from "sonner";
 import {
@@ -44,7 +43,12 @@ const ArticleList = () => {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [articleToDelete, setArticleToDelete] = useState<ArticleItem | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [aiOpen, setAiOpen] = useState(false);
+  // Render cap: with 140+ articles even compact rows make a wall — page in.
+  const PAGE_SIZE = 40;
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [searchTerm, selectedSource]);
 
   const { data: articles, isLoading, error } = useQuery({
     queryKey: ['admin-articles'],
@@ -53,22 +57,22 @@ const ArticleList = () => {
         .from('articles')
         .select('id, title, abstract, source, status, created_at, authors, category, tags, publication_date')
         .order('created_at', { ascending: false });
-      
+
       if (error) throw error;
       return data as ArticleItem[];
     }
   });
 
   const filteredArticles = articles?.filter(article => {
-    const matchesSearch = 
+    const matchesSearch =
       article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       article.abstract.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (article.authors || []).some(author => 
+      (article.authors || []).some(author =>
         author.toLowerCase().includes(searchTerm.toLowerCase())
       );
-    
+
     const matchesSource = selectedSource === "all" || article.source === selectedSource;
-    
+
     return matchesSearch && matchesSource;
   }) || [];
 
@@ -87,7 +91,7 @@ const ArticleList = () => {
 
   const handleDeleteConfirm = async () => {
     if (!articleToDelete) return;
-    
+
     setIsDeleting(true);
     try {
       const { data, error } = await supabase
@@ -95,10 +99,10 @@ const ArticleList = () => {
         .delete()
         .eq('id', articleToDelete.id)
         .select('id');
-      
+
       if (error) throw error;
       if (!data?.length) throw new Error('Aucune ligne supprimée (droits insuffisants)');
-      
+
       toast.success("Article supprimé avec succès");
       queryClient.invalidateQueries({ queryKey: ['admin-articles'] });
     } catch (error) {
@@ -122,40 +126,12 @@ const ArticleList = () => {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <PageHeader 
-          title="Articles" 
-          description="Publier un numéro ou gérer les articles existants"
-        />
-        <div className="flex justify-center py-12">
-          <LoadingSpinner variant="default" size="lg" text="Chargement des articles..." />
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="space-y-6">
-        <PageHeader 
-          title="Articles" 
-          description="Publier un numéro ou gérer les articles existants"
-        />
-        <Card>
-          <CardContent className="p-6">
-            <p className="text-destructive">Erreur lors du chargement des articles</p>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  const hasFilters = searchTerm !== "" || selectedSource !== "all";
 
   return (
     <div className="space-y-6">
-      <PageHeader 
-        title="Articles" 
+      <AdminPageHeader
+        title="Articles"
         description="Publier un numéro ou gérer les articles existants"
       />
 
@@ -163,7 +139,7 @@ const ArticleList = () => {
       <div className="grid gap-4 md:grid-cols-2">
         <button
           type="button"
-          onClick={() => setAiOpen(true)}
+          onClick={() => navigate("/admin/articles/publish")}
           className="flex items-start gap-4 rounded-lg border-2 border-primary bg-primary/5 p-5 text-left transition hover:bg-primary/10"
         >
           <Sparkles className="mt-1 h-6 w-6 shrink-0 text-primary" />
@@ -189,72 +165,98 @@ const ArticleList = () => {
         </button>
       </div>
 
-      <Dialog open={aiOpen} onOpenChange={setAiOpen}>
-        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="sr-only">Publier un PDF avec l'IA</DialogTitle>
-          </DialogHeader>
-          <AIIssueUploader
-            onPublished={() => {
-              setAiOpen(false);
-              queryClient.invalidateQueries({ queryKey: ['admin-articles'] });
-            }}
-          />
-        </DialogContent>
-      </Dialog>
-
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4 justify-between">
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-            <Input
-              placeholder="Rechercher un article..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 w-full sm:w-80"
-            />
-          </div>
-          
-          <select
-            value={selectedSource}
-            onChange={(e) => setSelectedSource(e.target.value)}
-            className="px-3 py-2 border border-input rounded-md bg-background text-sm"
-          >
-            <option value="all">Toutes les sources</option>
-            <option value="RHCA">RHCA</option>
-            <option value="IGM">IGM</option>
-            <option value="ADC">ADC</option>
-            <option value="INDEX">INDEX</option>
-          </select>
+      <div className="flex flex-col sm:flex-row gap-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+          <Input
+            placeholder="Rechercher un article..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10 w-full sm:w-80"
+          />
         </div>
 
+        <select
+          value={selectedSource}
+          onChange={(e) => setSelectedSource(e.target.value)}
+          className="px-3 py-2 border border-input rounded-md bg-background text-sm"
+        >
+          <option value="all">Toutes les sources</option>
+          <option value="RHCA">RHCA</option>
+          <option value="IGM">IGM</option>
+          <option value="ADC">ADC</option>
+          <option value="INDEX">INDEX</option>
+        </select>
       </div>
 
-      {/* Articles Grid */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filteredArticles.map((article) => (
-          <Card key={article.id} className="group hover:shadow-md transition-shadow">
-            <CardHeader className="pb-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-sm leading-tight line-clamp-2">
-                    {article.title}
-                  </h3>
-                  <div className="flex items-center gap-2 mt-2">
-                    <Badge variant={getStatusBadgeVariant(article.status)}>
-                      {article.status}
-                    </Badge>
-                    <Badge variant="outline" className="text-xs">
-                      {article.source}
-                    </Badge>
-                  </div>
+      {/* Articles — compact rows */}
+      {isLoading ? (
+        <div className="flex justify-center py-12">
+          <LoadingSpinner variant="default" size="lg" text="Chargement des articles..." />
+        </div>
+      ) : error ? (
+        <Card>
+          <CardContent className="p-6">
+            <p className="text-destructive">Erreur lors du chargement des articles</p>
+          </CardContent>
+        </Card>
+      ) : filteredArticles.length === 0 ? (
+        <Card>
+          <CardContent>
+            {hasFilters ? (
+              <EmptyState
+                icon={Search}
+                message="Aucun article trouvé avec ces critères"
+                actionLabel="Réinitialiser les filtres"
+                onAction={() => {
+                  setSearchTerm("");
+                  setSelectedSource("all");
+                }}
+              />
+            ) : (
+              <EmptyState
+                icon={FileText}
+                message="Aucun article pour le moment"
+                actionLabel="Publier un PDF avec l'IA"
+                actionHref="/admin/articles/publish"
+              />
+            )}
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <ul className="divide-y divide-border">
+            {filteredArticles.slice(0, visibleCount).map((article) => (
+              <li
+                key={article.id}
+                className="flex items-center gap-3 px-4 py-3 transition hover:bg-muted/50"
+              >
+                <Badge
+                  variant={getStatusBadgeVariant(article.status)}
+                  className="shrink-0"
+                >
+                  {article.status}
+                </Badge>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{article.title}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {(article.authors || []).join(", ") || "Aucun auteur"}
+                    {article.category ? ` · ${article.category}` : ""}
+                  </p>
                 </div>
-                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <Badge variant="outline" className="hidden shrink-0 text-xs sm:inline-flex">
+                  {article.source}
+                </Badge>
+                <span className="hidden shrink-0 text-xs text-muted-foreground md:block">
+                  {new Date(article.publication_date || article.created_at).toLocaleDateString()}
+                </span>
+                <div className="flex shrink-0 gap-1">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => handleEdit(article.id)}
+                    aria-label="Modifier"
                   >
                     <Edit className="h-4 w-4" />
                   </Button>
@@ -263,68 +265,28 @@ const ArticleList = () => {
                     size="sm"
                     onClick={() => handleDeleteClick(article)}
                     className="text-destructive hover:text-destructive"
+                    aria-label="Supprimer"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
-              </div>
-            </CardHeader>
-            
-            <CardContent className="pt-0">
-              <p className="text-sm text-muted-foreground line-clamp-3 mb-3">
-                {article.abstract}
-              </p>
-              
-              <div className="space-y-2 text-xs text-muted-foreground">
-                <div className="flex items-center gap-1">
-                  <User className="h-3 w-3" />
-                  <span className="truncate">
-                    {(article.authors || []).join(", ") || "Aucun auteur"}
-                  </span>
-                </div>
-                
-                <div className="flex items-center gap-1">
-                  <Calendar className="h-3 w-3" />
-                  <span>
-                    {new Date(article.publication_date || article.created_at).toLocaleDateString()}
-                  </span>
-                </div>
-                
-                {article.category && (
-                  <div className="text-xs">
-                    <span className="font-medium">Catégorie:</span> {article.category}
-                  </div>
-                )}
-                
-                {article.tags && article.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {article.tags.slice(0, 3).map((tag, index) => (
-                      <Badge key={index} variant="secondary" className="text-xs px-1 py-0">
-                        {tag}
-                      </Badge>
-                    ))}
-                    {article.tags.length > 3 && (
-                      <span className="text-xs text-muted-foreground">
-                        +{article.tags.length - 3} plus
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {filteredArticles.length === 0 && (
-        <Card>
-          <CardContent className="p-6 text-center">
-            <p className="text-muted-foreground">
-              {searchTerm || selectedSource !== "all" 
-                ? "Aucun article trouvé avec ces critères" 
-                : "Aucun article disponible"}
-            </p>
-          </CardContent>
+              </li>
+            ))}
+          </ul>
+          {filteredArticles.length > visibleCount && (
+            <div className="flex items-center justify-between border-t border-border px-4 py-3">
+              <span className="text-xs text-muted-foreground">
+                {visibleCount} sur {filteredArticles.length} articles
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+              >
+                Afficher plus
+              </Button>
+            </div>
+          )}
         </Card>
       )}
 
@@ -334,13 +296,13 @@ const ArticleList = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
             <AlertDialogDescription>
-              Êtes-vous sûr de vouloir supprimer l'article "{articleToDelete?.title}"? 
+              Êtes-vous sûr de vouloir supprimer l'article "{articleToDelete?.title}"?
               Cette action est irréversible.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>Annuler</AlertDialogCancel>
-            <AlertDialogAction 
+            <AlertDialogAction
               onClick={handleDeleteConfirm}
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"

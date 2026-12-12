@@ -1,17 +1,14 @@
-
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Settings,
   Users,
   FileText,
-  BookOpen,
   LogOut,
   Home,
-  Mail,
-  TrendingUp,
+  HeartPulse,
   FolderOpen,
-  Bug
+  LayoutDashboard
 } from 'lucide-react';
 import {
   Sidebar,
@@ -24,32 +21,34 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
+import { cn } from '@/lib/utils';
 
-const mainMenuItems = [
+const menuItems = [
+  { title: "Vue d'ensemble", icon: LayoutDashboard, href: "/admin", exact: true, description: "État du site en un coup d'œil" },
   { title: "Articles", icon: FileText, href: "/admin/articles", description: "Publier et gérer les numéros" },
-  { title: "Utilisateurs", icon: Users, href: "/admin/users", description: "Gestion des rôles" },
-  { title: "Analytics", icon: TrendingUp, href: "/admin/analytics", description: "Statistiques" },
-  { title: "Email", icon: Mail, href: "/admin/email-settings", description: "Envoi et test" },
-];
-
-const advancedMenuItems = [
-  { title: "Import & outils", icon: FolderOpen, href: "/admin/files", description: "Uploads de fichiers par revue" },
-  { title: "Index Medicus", icon: BookOpen, href: "/admin/index-medicus", description: "Entrées de l'index" },
-  { title: "Paramètres", icon: Settings, href: "/admin/settings", description: "Configuration" },
-  { title: "Debug", icon: Bug, href: "/admin/debug", description: "Diagnostic" },
+  { title: "Membres", icon: Users, href: "/admin/users", description: "Gestion des rôles" },
+  { title: "Fichiers", icon: FolderOpen, href: "/admin/files", description: "Uploads de fichiers par revue" },
+  { title: "Santé du site", icon: HeartPulse, href: "/admin/analytics", description: "Statistiques et surveillance" },
+  { title: "Réglages", icon: Settings, href: "/admin/settings", description: "Configuration et email" },
 ];
 
 export const AppSidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, isAdmin } = useAdminAuth();
+
+  // Prefix matching: subroutes keep their parent destination highlighted.
+  // The overview (/admin) is exact-only, since every admin path starts with it.
+  const isItemActive = (item: (typeof menuItems)[number]) =>
+    item.exact
+      ? location.pathname === item.href
+      : location.pathname === item.href || location.pathname.startsWith(item.href + "/");
 
   const handleSignOut = async () => {
     try {
@@ -89,7 +88,7 @@ export const AppSidebar = () => {
           </div>
         )}
       </SidebarHeader>
-      
+
       <SidebarContent className="p-2">
         <SidebarGroup>
           <SidebarGroupLabel className="px-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -97,66 +96,37 @@ export const AppSidebar = () => {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {mainMenuItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton 
-                    asChild 
-                    isActive={location.pathname === item.href}
-                    className="group relative"
-                  >
-                    <Link to={item.href} className="flex items-center gap-3 p-2">
-                      <item.icon className="h-4 w-4 flex-shrink-0" />
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-sm font-medium truncate">{item.title}</span>
-                        <span className="text-xs text-gray-500 truncate">{item.description}</span>
-                      </div>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {menuItems.map((item) => {
+                const active = isItemActive(item);
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={active}
+                      className="group relative"
+                    >
+                      <Link to={item.href} className="flex items-center gap-3 p-2">
+                        <item.icon className="h-4 w-4 flex-shrink-0" />
+                        <div className="flex flex-col min-w-0">
+                          <span className={cn("text-sm truncate", active ? "font-semibold" : "font-medium")}>{item.title}</span>
+                          <span className="text-xs text-gray-500 truncate">{item.description}</span>
+                        </div>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
-        
-
-        <SidebarSeparator className="my-2" />
-
-        <SidebarGroup>
-          <SidebarGroupLabel className="px-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Avancé
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {advancedMenuItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton 
-                    asChild 
-                    isActive={location.pathname === item.href}
-                  >
-                    <Link to={item.href} className="flex items-center gap-3 p-2">
-                      <item.icon className="h-4 w-4 flex-shrink-0" />
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-sm font-medium truncate">{item.title}</span>
-                        <span className="text-xs text-gray-500 truncate">{item.description}</span>
-                      </div>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        
       </SidebarContent>
-      
+
       <SidebarFooter className="border-t border-gray-100 p-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <Button 
-              variant="ghost" 
-              onClick={handleSignOut} 
+            <Button
+              variant="ghost"
+              onClick={handleSignOut}
               className="w-full justify-start gap-3 h-10 hover:bg-red-50 hover:text-red-600"
             >
               <LogOut className="h-4 w-4" />
