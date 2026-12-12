@@ -2,6 +2,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { createLogger } from "@/lib/error-logger";
 import { DocumentType } from "./download/statistics/types";
+import { trackPageViewViaSupabase } from "./page-view";
 import { getClientInfo } from "./session";
 
 const logger = createLogger('AnalyticsTracking');
@@ -238,36 +239,17 @@ export const trackPageView = async (route: string): Promise<boolean> => {
     // Canonical page-view record lives in PostHog (see note above).
     return true;
   }
-  try {
-    const clientInfo = getClientInfo();
-
-    const { error } = await supabase.rpc('track_user_event', {
-      p_event_type: 'page_view',
-      p_session_id: clientInfo.sessionId,
-      p_user_agent: clientInfo.userAgent,
-      p_referrer: clientInfo.referrer,
-      p_page_url: clientInfo.pageUrl,
-      p_event_data: {
-        route,
-        screen_size: clientInfo.screenSize,
-        timestamp: new Date().toISOString()
-      }
-    });
-
-    if (error) {
+  // The write itself lives in ./page-view (injected deps, unit-tested);
+  // this wrapper only wires the real client in.
+  return trackPageViewViaSupabase(route, {
+    rpc: (fn, args) => supabase.rpc(fn, args),
+    clientInfo: getClientInfo,
+    onError: (message, error) => {
       if (import.meta.env.DEV) {
-        logger.error('Error tracking page view:', error);
+        logger.error(message, error);
       }
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    if (import.meta.env.DEV) {
-      logger.error('Exception tracking page view:', error);
-    }
-    return false;
-  }
+    },
+  });
 };
 
 /**
