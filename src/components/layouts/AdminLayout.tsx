@@ -14,22 +14,25 @@ export const AdminLayout: React.FC = () => {
     const path = location.pathname;
     
     const breadcrumbs = [
-      { label: "Administration", href: "/admin/articles" }
+      { label: "Administration", href: "/admin" }
     ];
-    
+
     const labels: Record<string, string> = {
       "/admin/articles": "Articles",
-      "/admin/users": "Utilisateurs",
-      "/admin/analytics": "Analytics",
+      "/admin/users": "Membres",
+      "/admin/analytics": "Santé du site",
       "/admin/email-settings": "Email",
-      "/admin/files": "Import & outils",
+      "/admin/files": "Fichiers",
       "/admin/index-medicus": "Index Medicus",
-      "/admin/settings": "Paramètres",
-      "/admin/debug": "Debug",
+      "/admin/settings": "Réglages",
     };
     if (path.startsWith("/admin/articles/")) {
       breadcrumbs.push({ label: "Articles", href: "/admin/articles" });
-      breadcrumbs.push({ label: path === "/admin/articles/new" ? "Nouvel article" : "Modifier", href: path });
+      const subLabels: Record<string, string> = {
+        "/admin/articles/new": "Nouvel article",
+        "/admin/articles/publish": "Publier avec l'IA",
+      };
+      breadcrumbs.push({ label: subLabels[path] ?? "Modifier", href: path });
     } else if (labels[path]) {
       breadcrumbs.push({ label: labels[path], href: path });
     }

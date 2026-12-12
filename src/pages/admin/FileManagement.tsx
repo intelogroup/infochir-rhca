@@ -1,7 +1,7 @@
 
 import * as React from "react";
 import { useState } from "react";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MultiFileUploader } from "@/components/pdf/MultiFileUploader";
@@ -23,10 +23,9 @@ const FileManagement = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader 
-        title="Import & outils" 
-        description="Outils avancés : uploads de fichiers par revue. Pour publier un numéro, utilisez la page Articles."
-        backLink="/admin/articles"
+      <AdminPageHeader
+        title="Fichiers"
+        description="Uploads de fichiers par revue. Pour publier un numéro, utilisez la page Articles."
       />
 
       <Tabs defaultValue="rhca" className="w-full">
@@ -61,7 +60,7 @@ const FileManagement = () => {
                   maxFileSize={10}
                   maxFiles={10}
                   onUploadComplete={setRhcaFiles}
-                  helperText="Formats: PDF, DOC, DOCX - Max: 30MB"
+                  helperText="Formats: PDF, DOC, DOCX - Max: 10MB"
                 />
               </CardContent>
             </Card>
@@ -116,7 +115,7 @@ const FileManagement = () => {
                   maxFileSize={10}
                   maxFiles={10}
                   onUploadComplete={setIgmFiles}
-                  helperText="Formats: PDF, DOC, DOCX - Max: 30MB"
+                  helperText="Formats: PDF, DOC, DOCX - Max: 10MB"
                 />
               </CardContent>
             </Card>
@@ -170,7 +169,7 @@ const FileManagement = () => {
                 maxFileSize={10}
                 maxFiles={20}
                 onUploadComplete={setIndexFiles}
-                helperText="Formats: PDF, DOC, DOCX - Max: 50MB"
+                helperText="Formats: PDF, DOC, DOCX - Max: 10MB"
               />
             </CardContent>
           </Card>
@@ -199,7 +198,7 @@ const FileManagement = () => {
                   maxFileSize={10}
                   maxFiles={15}
                   onUploadComplete={() => {}}
-                  helperText="Formats: PDF, DOC, DOCX - Max: 30MB"
+                  helperText="Formats: PDF, DOC, DOCX - Max: 10MB"
                 />
               </CardContent>
             </Card>

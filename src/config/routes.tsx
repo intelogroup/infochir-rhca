@@ -35,8 +35,9 @@ import AdminLogin from '@/pages/admin/Login';
 import ArticleCreate from '@/pages/admin/ArticleCreate';
 import ArticleList from '@/pages/admin/ArticleList';
 import ArticleEdit from '@/pages/admin/ArticleEdit';
+import ArticlePublish from '@/pages/admin/ArticlePublish';
 import FileManagement from '@/pages/admin/FileManagement';
-import Debug from '@/pages/admin/Debug';
+import Overview from '@/pages/admin/Overview';
 
 export const AppRoutes = () => {
   return (
@@ -88,11 +89,12 @@ export const AppRoutes = () => {
           <AdminLayout />
         </AdminRouteWrapper>
       }>
-        <Route index element={<Navigate to="/admin/articles" replace />} />
-        <Route path="dashboard" element={<Navigate to="/admin/articles" replace />} />
+        <Route index element={<Overview />} />
+        <Route path="dashboard" element={<Navigate to="/admin" replace />} />
         <Route path="content" element={<Navigate to="/admin/articles" replace />} />
         <Route path="articles" element={<ArticleList />} />
         <Route path="articles/new" element={<ArticleCreate />} />
+        <Route path="articles/publish" element={<ArticlePublish />} />
         <Route path="articles/edit/:id" element={<ArticleEdit />} />
         <Route path="files" element={<FileManagement />} />
         <Route path="users" element={<AdminUsers />} />
@@ -100,7 +102,8 @@ export const AppRoutes = () => {
         <Route path="index-medicus" element={<IndexMedicusAdmin />} />
         <Route path="settings" element={<AdminSettings />} />
         <Route path="email-settings" element={<AdminEmailSettings />} />
-        <Route path="debug" element={<Debug />} />
+        {/* Debug folded into Santé du site as a collapsed diagnostics section */}
+        <Route path="debug" element={<Navigate to="/admin/analytics" replace />} />
       </Route>
 
       {/* Catch all route */}

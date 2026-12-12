@@ -3,7 +3,7 @@ import * as React from "react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +22,7 @@ import { toast } from "sonner";
 
 const DAILY_EMAIL_LIMIT = 100; // matches send-email-limit-warning
 
-const EmailSettings = () => {
+const EmailSettings = ({ embedded = false }: { embedded?: boolean }) => {
   const { data: usage = [] } = useQuery({
     queryKey: ['admin-email-usage'],
     queryFn: async () => {
@@ -79,10 +79,12 @@ const EmailSettings = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader 
-        title="Configuration Email" 
-        description="Configurez les paramètres d'envoi d'emails"
-      />
+      {!embedded && (
+        <AdminPageHeader
+          title="Configuration Email"
+          description="Configurez les paramètres d'envoi d'emails"
+        />
+      )}
 
       {/* Status Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -258,7 +260,7 @@ const EmailSettings = () => {
                   />
                 </div>
                 <div className="flex items-end">
-                  <Button onClick={handleTestEmail}>
+                  <Button variant="outline" onClick={handleTestEmail}>
                     <Send className="h-4 w-4 mr-2" />
                     Envoyer un test
                   </Button>

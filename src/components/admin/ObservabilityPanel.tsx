@@ -113,7 +113,7 @@ export const ObservabilityPanel = () => {
         <CardContent>
           <div className="grid grid-cols-5 gap-3">
             {data.vitals.map((v) => (
-              <div key={v.key} className="text-center p-3 border rounded">
+              <div key={v.key} className="text-center p-3 rounded-lg bg-muted/50">
                 <div className="text-xs text-muted-foreground">{v.key}</div>
                 <div
                   className={`text-lg font-bold ${
@@ -173,7 +173,7 @@ export const ObservabilityPanel = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-3 border rounded">
+          <div className="p-3 rounded-lg bg-muted/50">
             <div className="text-xs text-muted-foreground flex items-center gap-1">
               <Clock className="h-3 w-3" /> Dernier user_event
             </div>
@@ -183,7 +183,7 @@ export const ObservabilityPanel = () => {
                 : "Aucun"}
             </div>
           </div>
-          <div className="p-3 border rounded">
+          <div className="p-3 rounded-lg bg-muted/50">
             <div className="text-xs text-muted-foreground flex items-center gap-1">
               <Clock className="h-3 w-3" /> Dernier download_event
             </div>
