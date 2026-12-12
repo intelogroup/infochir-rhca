@@ -4,6 +4,7 @@ import { MainLayout } from "@/components/layouts/MainLayout";
 import { RHCAHeader } from "@/components/rhca/components/RHCAHeader";
 import { RhcaContent } from "@/components/rhca/RhcaContent";
 import { RHCAAdminPanel } from "@/components/rhca/admin/RHCAAdminPanel";
+import { MembershipBanner } from "@/components/shared/MembershipBanner";
 import { useSearchParams } from "react-router-dom";
 import { ErrorBoundary } from "@/components/error-boundary/ErrorBoundary";
 import { createLogger } from '@/lib/error-logger';
@@ -39,6 +40,7 @@ const RHCA: React.FC = () => {
         jsonLd={collectionPageSchema("Revue Haïtienne de Chirurgie et d'Anesthésiologie", "Archives complètes de la RHCA publiées par Info CHIR.", "/rhca")}
       />
       <div className="bg-background pt-[50px]">
+        <MembershipBanner />
         <RHCAHeader />
         
         <div className="container mx-auto px-4 py-8 md:py-12 mb-20 sm:mb-16 md:mb-0">

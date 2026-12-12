@@ -10,6 +10,7 @@ import { createLogger } from '@/lib/error-logger';
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage } from '@/components/ui/breadcrumb';
 import { Home, BookOpen } from 'lucide-react';
 import { ADCHeader } from '@/components/adc/ADCHeader';
+import { MembershipBanner } from "@/components/shared/MembershipBanner";
 import { ADCAddendum } from '@/components/adc/ADCAddendum';
 import { ADCMission } from '@/components/adc/ADCMission';
 import { ADCSubmission } from '@/components/adc/ADCSubmission';
@@ -50,6 +51,7 @@ const ADC = () => {
       jsonLd={collectionPageSchema("Atlas de Diagnostic Chirurgical en Haïti (ADCH)", "Chapitres et cas cliniques illustrés de l'Atlas de Diagnostic Chirurgical en Haïti (ADCH).", "/adc")}
       />
       <div className="min-h-screen bg-background pt-[15px]">
+        <MembershipBanner />
         <div className="container mx-auto px-3 sm:px-6 lg:px-8 py-4 lg:py-8">
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
             <Breadcrumb>
