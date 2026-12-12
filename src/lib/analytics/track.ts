@@ -217,9 +217,27 @@ export const trackSearch = async (
 };
 
 /**
+ * Canonical telemetry sources (decision 2026-12-11, Jim — observability
+ * plan F3):
+ * - PostHog is canonical for BEHAVIOR: page views, clicks, web vitals,
+ *   exceptions (snippet in index.html, project 615076, host info-chir.org).
+ * - Supabase user_events is canonical for CONTENT records: document views,
+ *   downloads, shares, searches and conversions tied to content.
+ * Page views are therefore no longer written to user_events — the two
+ * stores disagreed ~2.7x over the same 30 days (1,903 vs 696). The
+ * trackPageView export stays for call-site compatibility but writes
+ * nothing; PostHog's $pageview is the single page-view record.
+ */
+export const SUPABASE_PAGE_VIEW_TRACKING = false;
+
+/**
  * Track a page view event (for route changes)
  */
 export const trackPageView = async (route: string): Promise<boolean> => {
+  if (!SUPABASE_PAGE_VIEW_TRACKING) {
+    // Canonical page-view record lives in PostHog (see note above).
+    return true;
+  }
   try {
     const clientInfo = getClientInfo();
 
