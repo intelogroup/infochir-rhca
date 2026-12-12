@@ -3,6 +3,9 @@ project_id = "llxzstqejdrplmxdjxlu"
 [functions.check-email-config]
 verify_jwt = false
 
+[functions.admin-adhesions]
+verify_jwt = true
+
 [functions.newsletter-subscribe]
 verify_jwt = false
 
