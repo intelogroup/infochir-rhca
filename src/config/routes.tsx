@@ -48,6 +48,10 @@ export const AppRoutes = () => {
         <Route path="rhca" element={<RHCA />} />
         <Route path="igm" element={<IGM />} />
         <Route path="adc" element={<ADC />} />
+        {/* Natural-name aliases for the Atlas page — /atlas is the word
+            everyone uses, /adch is the acronym on the documents. */}
+        <Route path="atlas" element={<ADC />} />
+        <Route path="adch" element={<ADC />} />
         <Route path="index-medicus" element={<IndexMedicus />} />
         <Route path="annuaire" element={<Annuaire />} />
         <Route path="directives" element={<Directives />} />
