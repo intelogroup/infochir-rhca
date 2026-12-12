@@ -38,7 +38,7 @@ export const SocialLinks = () => {
           <p className="text-xs text-muted-foreground mb-3">
             Suivez-nous sur les réseaux sociaux pour toutes les actualités
           </p>
-          <Link to="/contact" className="inline-block w-full text-center bg-primary text-primary-foreground px-3 py-2 text-sm rounded-md hover:opacity-90 transition-opacity">
+          <Link to="/#contact" className="inline-block w-full text-center bg-primary text-primary-foreground px-3 py-2 text-sm rounded-md hover:opacity-90 transition-opacity">
             Nous contacter
           </Link>
         </div>
