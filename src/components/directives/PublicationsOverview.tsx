@@ -23,7 +23,7 @@ export const PublicationsOverview = () => {
             <p className="text-sm text-muted-foreground mb-4">
               Articles cliniques, expérimentaux et historiques en chirurgie et anesthésiologie.
             </p>
-            <Link to="/rhca/directives">
+            <Link to="/directives">
               <Button variant="outline" size="sm" className="w-full">
                 Voir les directives RHCA
                 <ExternalLink className="h-4 w-4 ml-2" />
@@ -46,7 +46,7 @@ export const PublicationsOverview = () => {
             <p className="text-sm text-muted-foreground mb-4">
               Actualités médicales, santé publique et informations socio-culturelles.
             </p>
-            <Link to="/igm/directives">
+            <Link to="/directives">
               <Button variant="outline" size="sm" className="w-full">
                 Voir les directives IGM
                 <ExternalLink className="h-4 w-4 ml-2" />

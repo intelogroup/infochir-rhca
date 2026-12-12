@@ -10,7 +10,7 @@ export const DirectivesActions = () => {
           Soumettre un manuscrit
         </Button>
       </Link>
-      <Link to="/editorial">
+      <Link to="/editorial-committee">
         <Button variant="outline" className="w-full sm:w-auto">
           Comité éditorial
         </Button>

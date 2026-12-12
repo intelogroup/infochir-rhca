@@ -21,7 +21,7 @@ export const IGMSidebar = () => {
         description="Découvrez les membres du comité éditorial de l'Info Gazette Médicale."
         buttonText="Voir le comité"
         buttonVariant="default"
-        buttonLink="/igm/editorial-committee"
+        buttonLink="/editorial-committee"
       />
 
       <SidebarCard
@@ -30,7 +30,7 @@ export const IGMSidebar = () => {
         description="Consultez nos directives pour la soumission d'articles et la préparation des manuscrits."
         buttonText="Voir les directives"
         buttonVariant="outline"
-        buttonLink="/igm/directives"
+        buttonLink="/directives"
       />
 
       <SidebarCard

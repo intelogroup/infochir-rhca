@@ -115,7 +115,7 @@ export const ADCSubmission = () => {
                   <p className="text-muted-foreground mb-6">
                     Consultez nos directives pour la préparation et la soumission de vos cas cliniques.
                   </p>
-                  <Link to="/rhca/directives">
+                  <Link to="/directives">
                     <Button variant="outline" className="w-full group transition-all duration-300">
                       Voir les directives
                       <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />

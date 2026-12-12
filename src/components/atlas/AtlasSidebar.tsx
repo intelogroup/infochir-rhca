@@ -35,7 +35,7 @@ export const AtlasSidebar = () => {
         description="Consultez nos directives pour la soumission de chapitres et la préparation des manuscrits."
         buttonText="Voir les directives"
         buttonVariant="outline"
-        buttonLink="/atlas/directives"
+        buttonLink="/directives"
       />
 
       <SidebarCard
