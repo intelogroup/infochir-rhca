@@ -52,7 +52,10 @@ const Privacy = () => {
             </p>
             <p>
               L'annuaire public du site affiche le nom, la profession et
-              l'institution des membres de l'association.
+              l'institution des membres de l'association qui y ont consenti
+              lors de leur adhésion. Ce consentement peut être retiré à tout
+              moment, sur simple demande au secrétariat : le nom est alors
+              retiré de l'annuaire.
             </p>
           </Section>
           <Section title="Utilisation">
@@ -90,6 +93,14 @@ const Privacy = () => {
               restreint au secrétariat et à l'équipe éditoriale
               d'INFOCHIR/RHCA, dans la mesure nécessaire au traitement de
               chaque demande.
+            </p>
+            <p>
+              Les données techniques de navigation et les journaux d'envois
+              sont conservés vingt-quatre (24) mois, puis supprimés. Les
+              demandes d'adhésion sont conservées sans limitation de durée,
+              comme archives de l'association. Les informations relatives aux
+              dons (nom, adresse électronique et montant) sont conservées
+              sept (7) ans, pour la comptabilité de l'association.
             </p>
           </Section>
           <Section title="Vos droits">

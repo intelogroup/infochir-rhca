@@ -39,7 +39,7 @@ serve(async (req) => {
         .is("emailed_at", null),
       admin
         .from("adhesion_submissions")
-        .select("created_at, nom, type_adhesion, emailed_at")
+        .select("created_at, nom, type_adhesion, emailed_at, directory_consent")
         .order("created_at", { ascending: false })
         .limit(10),
     ]);
@@ -59,6 +59,7 @@ serve(async (req) => {
             nom: row.nom,
             type_adhesion: row.type_adhesion,
             emailed_at: row.emailed_at,
+            directory_consent: row.directory_consent ?? false,
           })),
         },
       },

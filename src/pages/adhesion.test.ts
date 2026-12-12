@@ -96,6 +96,14 @@ describe("Adhesion page", () => {
     expect(pageSource).not.toContain("Envoyer au Dr Télémaque");
   });
 
+  test("online form asks for public-directory consent and sends it (Jim, 2026-12-12)", () => {
+    // Track B ruling: listing in the public members directory is opt-in,
+    // asked on the form and carried in the submit payload.
+    expect(pageSource).toContain("annuaire public des membres");
+    expect(pageSource).toContain("directoryConsent");
+    expect(pageSource).toContain('id="annuaire-consent"');
+  });
+
   test("edge function files to Télémaque", () => {
     const fn = readFileSync(
       join(repoRoot, "supabase", "functions", "submit-adhesion", "index.ts"),

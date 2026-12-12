@@ -43,7 +43,8 @@ export const AdhesionFilings = () => {
                 <div>
                   <p className="font-medium">{filing.nom}</p>
                   <p className="text-sm text-muted-foreground">
-                    {filing.type_adhesion} · {filing.created_at?.slice(0, 10)}
+                    {filing.type_adhesion} · {filing.created_at?.slice(0, 10)} · Annuaire :{" "}
+                    {filing.directory_consent ? "oui" : "non"}
                   </p>
                 </div>
                 {filing.emailed_at ? (

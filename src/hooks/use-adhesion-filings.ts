@@ -6,6 +6,7 @@ export interface AdhesionFiling {
   nom: string;
   type_adhesion: string;
   emailed_at: string | null;
+  directory_consent: boolean;
 }
 
 export interface AdhesionFilings {
