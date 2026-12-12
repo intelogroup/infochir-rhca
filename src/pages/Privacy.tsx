@@ -15,7 +15,7 @@ const Privacy = () => {
     <MainLayout>
       <SEO
         title="Politique de confidentialité | Info CHIR"
-        description="Comment INFOCHIR/RHCA collecte, utilise et protège les données transmises par les formulaires du site info-chir.org."
+        description="Comment INFOCHIR/RHCA collecte, utilise et protège les données transmises par les formulaires du site info-chir.org et les données techniques de navigation."
         path="/privacy"
       />
       <PageHeader
@@ -23,34 +23,73 @@ const Privacy = () => {
         align="left"
         variant="brand"
         title="Politique de confidentialité"
-        description="Les données que vous transmettez par les formulaires d'info-chir.org, et ce que nous en faisons."
+        description="Les données que vous transmettez par les formulaires d'info-chir.org et celles recueillies lors de votre navigation, et ce que nous en faisons."
       />
       <section className="section">
         <div className="mx-auto max-w-3xl space-y-8 px-4">
           <Section title="Données collectées">
             <p>
-              Le site collecte uniquement les données que vous saisissez dans ses
+              Le site collecte d'abord les données que vous saisissez dans ses
               formulaires : le formulaire de contact (nom, adresse électronique,
-              message), le formulaire d'adhésion (coordonnées, domaines d'intérêt,
-              disponibilités et compétences déclarées), l'inscription à la
-              newsletter (adresse électronique) et les formulaires de soumission
-              d'articles ou de chapitres.
+              téléphone facultatif, message), le formulaire d'adhésion (nom,
+              profession, institution, pays et ville, téléphone, adresse
+              électronique, domaines d'intérêt, disponibilités et compétences
+              déclarées), l'inscription à la newsletter (adresse électronique),
+              les formulaires de soumission d'articles ou de chapitres, et le
+              formulaire de don (nom, adresse électronique, montant ; le
+              paiement lui-même est traité par Stripe, qui reçoit vos données
+              de paiement).
+            </p>
+            <p>
+              Le site recueille aussi automatiquement des données techniques lors
+              de votre navigation : pages et documents consultés, téléchargés ou
+              partagés, recherches effectuées, page de provenance, navigateur
+              utilisé et taille d'écran, mesures de performance et erreurs
+              techniques rencontrées. Le serveur conserve en outre un journal
+              des requêtes (page demandée, navigateur, page de provenance).
+              Lors de l'envoi d'un formulaire, votre adresse IP est journalisée
+              afin de prévenir les envois abusifs.
+            </p>
+            <p>
+              L'annuaire public du site affiche le nom, la profession et
+              l'institution des membres de l'association.
             </p>
           </Section>
           <Section title="Utilisation">
             <p>
-              Ces données servent uniquement à répondre à vos messages, à traiter
-              les demandes d'adhésion et les soumissions, et à envoyer la
-              newsletter aux personnes inscrites. Elles ne sont ni vendues, ni
-              cédées à des tiers à des fins commerciales.
+              Les données des formulaires servent à répondre à vos messages, à
+              traiter les demandes d'adhésion et les soumissions, à envoyer la
+              newsletter aux personnes inscrites et à traiter les dons. Les
+              données techniques servent à mesurer l'audience du site, à
+              l'améliorer, à diagnostiquer les erreurs et à prévenir les abus.
+              Aucune de ces données n'est vendue, ni cédée à des tiers à des
+              fins commerciales.
+            </p>
+          </Section>
+          <Section title="Traceurs et stockage local">
+            <p>
+              La mesure d'audience est réalisée avec PostHog, par
+              l'intermédiaire du site lui-même. Elle dépose des identifiants
+              dans des témoins (cookies) et dans le stockage local de votre
+              navigateur afin de distinguer les visites ; elle ne comprend
+              aucun enregistrement de session. Le site conserve également,
+              dans le stockage local de votre navigateur, un identifiant de
+              session de mesure, la session de connexion des administrateurs et
+              quelques préférences d'affichage.
             </p>
           </Section>
           <Section title="Conservation et accès">
             <p>
-              Les données sont conservées dans la base de données du site. L'accès
-              est restreint au secrétariat et à l'équipe éditoriale
-              d'INFOCHIR/RHCA, dans la mesure nécessaire au traitement de chaque
-              demande.
+              Les données sont conservées dans la base de données du site,
+              hébergée par Supabase. Le site est hébergé par Netlify. Les
+              envois de formulaires sont transmis par courrier électronique au
+              secrétariat et aux administrateurs du site, acheminés par le
+              service Resend. La mesure d'audience est traitée par PostHog,
+              les paiements de dons par Stripe, et les polices de caractères
+              du site sont servies par Google Fonts. L'accès aux données est
+              restreint au secrétariat et à l'équipe éditoriale
+              d'INFOCHIR/RHCA, dans la mesure nécessaire au traitement de
+              chaque demande.
             </p>
           </Section>
           <Section title="Vos droits">
