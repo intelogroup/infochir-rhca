@@ -13,6 +13,7 @@ let lastApiKey: string | undefined = undefined;
 let apiKeyValidationCache = {
   valid: false,
   message: "",
+  scope: "none" as "full" | "sending" | "none",
   timestamp: 0
 };
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes cache (reduced for faster updates)
@@ -44,7 +45,7 @@ const getResendClient = () => {
       resend = new Resend(currentApiKey);
       lastApiKey = currentApiKey;
       // Clear validation cache when API key changes
-      apiKeyValidationCache = { valid: false, message: "", timestamp: 0 };
+      apiKeyValidationCache = { valid: false, message: "", scope: "none", timestamp: 0 };
     }
   }
   return resend;
@@ -55,7 +56,7 @@ const getResendClient = () => {
  * Uses cache to avoid repeated API calls and prevent rate limiting
  * @returns Object with validation status and message
  */
-export async function checkResendApiKey(): Promise<{ valid: boolean; message: string }> {
+export async function checkResendApiKey(): Promise<{ valid: boolean; message: string; scope: "full" | "sending" | "none" }> {
   console.log("[email-sender] Checking Resend API key validity");
   
   // Check cache first
@@ -63,18 +64,20 @@ export async function checkResendApiKey(): Promise<{ valid: boolean; message: st
   if (apiKeyValidationCache.timestamp > 0 && 
       now - apiKeyValidationCache.timestamp < CACHE_TTL) {
     console.log("[email-sender] Using cached API key validation result:", apiKeyValidationCache.valid);
-    return { 
-      valid: apiKeyValidationCache.valid, 
-      message: apiKeyValidationCache.message 
+    return {
+      valid: apiKeyValidationCache.valid,
+      message: apiKeyValidationCache.message,
+      scope: apiKeyValidationCache.scope
     };
   }
   
   const RESEND_API_KEY = getApiKey();
   
   if (!RESEND_API_KEY) {
-    const result = { 
-      valid: false, 
-      message: "Resend API key is not configured. Please add the RESEND_API_KEY secret in Supabase." 
+    const result = {
+      valid: false,
+      scope: "none" as const,
+      message: "Resend API key is not configured. Please add the RESEND_API_KEY secret in Supabase."
     };
     console.error("[email-sender] No API key found");
     apiKeyValidationCache = {...result, timestamp: now};
@@ -85,9 +88,10 @@ export async function checkResendApiKey(): Promise<{ valid: boolean; message: st
   
   // Simple validation - just check that it follows the basic format of Resend API keys
   if (!RESEND_API_KEY.startsWith('re_')) {
-    const result = { 
-      valid: false, 
-      message: "Resend API key appears to be invalid. Keys should start with 're_'." 
+    const result = {
+      valid: false,
+      scope: "none" as const,
+      message: "Resend API key appears to be invalid. Keys should start with 're_'."
     };
     console.error("[email-sender] API key format invalid");
     apiKeyValidationCache = {...result, timestamp: now};
@@ -115,40 +119,57 @@ export async function checkResendApiKey(): Promise<{ valid: boolean; message: st
       // If rate limited but we've validated successfully before, use the last success
       if (apiKeyValidationCache.valid) {
         console.log("[email-sender] Using previous validation result due to rate limiting");
-        return { 
-          valid: true, 
-          message: "API key previously validated successfully (using cached result due to rate limiting)" 
+        return {
+          valid: true,
+          scope: apiKeyValidationCache.scope,
+          message: "API key previously validated successfully (using cached result due to rate limiting)"
         };
       }
-      
+
       // Otherwise report the rate limiting
-      const result = { 
-        valid: false, 
-        message: "API key validation rate limited. Please try again later." 
+      const result = {
+        valid: false,
+        scope: "none" as const,
+        message: "API key validation rate limited. Please try again later."
       };
       return result;
     }
     
     if (!domainsResponse.ok) {
       const errorData = await domainsResponse.json().catch(() => ({ message: 'Unknown error' }));
+      // A sending-only key authenticates fine but is refused on full-access
+      // endpoints like /domains. That refusal proves the key is real and can
+      // send, which is all the site's functions need — count it as valid.
+      if (/restricted to only send emails/i.test(errorData.message || "")) {
+        console.log("[email-sender] API key is sending-only scope; treating as valid");
+        const result = {
+          valid: true,
+          scope: "sending" as const,
+          message: "API key validated successfully (sending-only scope)"
+        };
+        apiKeyValidationCache = {...result, timestamp: now};
+        return result;
+      }
       console.error("[email-sender] API key validation failed:", errorData);
-      const result = { 
-        valid: false, 
-        message: `API key validation failed: ${errorData.message || domainsResponse.statusText}` 
+      const result = {
+        valid: false,
+        scope: "none" as const,
+        message: `API key validation failed: ${errorData.message || domainsResponse.statusText}`
       };
       apiKeyValidationCache = {...result, timestamp: now};
       return result;
     }
-    
+
     console.log("[email-sender] API key validation successful");
-    const result = { valid: true, message: "API key validated successfully" };
+    const result = { valid: true, scope: "full" as const, message: "API key validated successfully" };
     apiKeyValidationCache = {...result, timestamp: now};
     return result;
   } catch (error) {
     console.error("[email-sender] Error validating API key:", error);
-    const result = { 
-      valid: false, 
-      message: `Error validating API key: ${error instanceof Error ? error.message : String(error)}` 
+    const result = {
+      valid: false,
+      scope: "none" as const,
+      message: `Error validating API key: ${error instanceof Error ? error.message : String(error)}`
     };
     return result;
   }
