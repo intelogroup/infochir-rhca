@@ -22,10 +22,45 @@ function envGet(name: string): string | undefined {
 
 /** Pure payload builder for the function_errors insert (unit-tested). */
 export function buildErrorRow(context: string, error: any): Record<string, unknown> {
+  // Safe reads (2026-12-11): an error object can trap its own getters, and
+  // a rejected promise can carry anything. Building the row must never
+  // throw — an unreadable field degrades to a marker, not a crash.
+  let message: unknown;
+  try {
+    message = error?.message ?? error;
+  } catch {
+    message = "[unreadable error]";
+  }
+  let stack: unknown;
+  try {
+    stack = error?.stack;
+  } catch {
+    stack = undefined;
+  }
+  let contextStr: string;
+  try {
+    contextStr = String(context);
+  } catch {
+    contextStr = "[unreadable context]";
+  }
+  let stackStr: string | null = null;
+  if (stack) {
+    try {
+      stackStr = String(stack).slice(0, 8000);
+    } catch {
+      stackStr = null;
+    }
+  }
+  let messageStr: string;
+  try {
+    messageStr = String(message);
+  } catch {
+    messageStr = "[unreadable error]";
+  }
   return {
-    context: String(context).slice(0, 500),
-    message: String(error?.message ?? error).slice(0, 2000),
-    stack: error?.stack ? String(error.stack).slice(0, 8000) : null,
+    context: contextStr.slice(0, 500),
+    message: messageStr.slice(0, 2000),
+    stack: stackStr,
   };
 }
 
@@ -71,8 +106,10 @@ export function logError(
     (globalThis as any).EdgeRuntime?.waitUntil?.(p);
   } catch { /* persistence must never break logging */ }
   console.error(`${context}:`, error);
-  
-  if (error.stack) {
+
+  // error may be null/undefined (a promise can reject with anything);
+  // logError runs inside catch blocks and must never throw itself.
+  if (error?.stack) {
     console.error(`${context} stack:`, error.stack);
   }
   
