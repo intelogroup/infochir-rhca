@@ -120,7 +120,7 @@ export const NewsletterSection = () => {
   };
 
   return (
-    <section className="section relative overflow-hidden">
+    <section id="contact" className="section relative overflow-hidden">
       <div className="absolute inset-0 bg-secondary" />
       
       <motion.div 
