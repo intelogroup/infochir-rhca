@@ -24,6 +24,7 @@ interface AdhesionRequest {
   disponibilites?: string[];
   competences?: string;
   faitA?: string;
+  directoryConsent?: boolean;
   hp?: string;
   t?: number;
 }
@@ -84,6 +85,7 @@ serve(async (req: Request): Promise<Response> => {
         disponibilites: data.disponibilites || [],
         competences: data.competences || null,
         fait_a: data.faitA || null,
+        directory_consent: data.directoryConsent === true,
       })
       .select("id")
       .single();

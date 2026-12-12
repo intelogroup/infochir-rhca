@@ -75,6 +75,7 @@ const Adhesion = () => {
   const [competences, setCompetences] = useState("");
   const [faitA, setFaitA] = useState("");
   const [engagement, setEngagement] = useState(false);
+  const [directoryConsent, setDirectoryConsent] = useState(false);
   const [hp, setHp] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -99,6 +100,7 @@ const Adhesion = () => {
           typeAdhesion,
           domaines: autreDomaine.trim() ? [...domaines, `Autre : ${autreDomaine.trim()}`] : domaines,
           disponibilites, competences, faitA,
+          directoryConsent,
           hp, t: renderedAt.current,
         },
       });
@@ -236,7 +238,8 @@ const Adhesion = () => {
                       Votre demande a été transmise au secrétariat (Dr Télémaque). Pour la
                       ratification formelle, la copie signée du formulaire officiel reste
                       nécessaire — vous pouvez la télécharger ci-dessus et l'envoyer par
-                      e-mail. Une fois membre, vous apparaîtrez dans l'annuaire du site.
+                      e-mail. Si vous y avez consenti, vous apparaîtrez dans
+                      l'annuaire public du site une fois membre.
                     </p>
                   </div>
                 </div>
@@ -321,6 +324,12 @@ const Adhesion = () => {
                       label="Je confirme cet engagement *"
                       checked={engagement}
                       onChange={setEngagement}
+                    />
+                    <CheckRow
+                      id="annuaire-consent"
+                      label="J'accepte que mon nom, ma profession et mon institution apparaissent dans l'annuaire public des membres."
+                      checked={directoryConsent}
+                      onChange={setDirectoryConsent}
                     />
                   </div>
 

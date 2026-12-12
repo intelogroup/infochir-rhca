@@ -119,6 +119,11 @@ describe("submit-adhesion — store-first, Gmail relay fallback (2026-11-28)", (
     expect(fnSource).toContain("relay will cover it");
   });
 
+  test("the directory consent is stored with the filing, defaulting to false", () => {
+    expect(fnSource).toContain("directoryConsent?: boolean");
+    expect(fnSource).toContain("directory_consent: data.directoryConsent === true");
+  });
+
   test("successful email delivery stamps emailed_at so the relay skips the row", () => {
     expect(fnSource).toContain("emailed_at: new Date().toISOString()");
   });
