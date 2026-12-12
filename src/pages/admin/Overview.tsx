@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminSummary, fmt } from "@/hooks/use-admin-summary";
+import { useAdhesionFilings } from "@/hooks/use-adhesion-filings";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -80,21 +81,11 @@ const Overview = () => {
   });
   const emailReady = emailConfig?.overall_status === "READY";
 
-  // adhesion_submissions is service-role only: when the read is refused the
+  // adhesion_submissions is service-role only: counts come from the
+  // admin-adhesions edge function (admin-gated). When the call fails the
   // tile degrades to "—" instead of breaking the overview.
-  const { data: pendingAdhesions } = useQuery({
-    queryKey: ["overview-pending-adhesions"],
-    queryFn: async () => {
-      // adhesion_submissions is not in the generated Supabase types yet.
-      const from = supabase.from as (table: string) => any;
-      const { count, error } = await from("adhesion_submissions")
-        .select("id", { count: "exact", head: true })
-        .is("emailed_at", null);
-      if (error) return null;
-      return count ?? 0;
-    },
-    retry: false,
-  });
+  const { data: filings } = useAdhesionFilings();
+  const pendingAdhesions = filings ? filings.pending : null;
 
   return (
     <div className="space-y-6">
@@ -125,8 +116,8 @@ const Overview = () => {
           label="Adhésions en attente"
           value={pendingAdhesions == null ? "—" : fmt(pendingAdhesions)}
           ok={pendingAdhesions == null ? null : pendingAdhesions === 0}
-          to="/adhesion"
-          linkLabel="Voir le formulaire"
+          to="/admin/users"
+          linkLabel="Voir les demandes"
         />
         <VerdictTile
           icon={Users}

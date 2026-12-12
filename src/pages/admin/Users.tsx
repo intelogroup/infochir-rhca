@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { assignAdminRole } from "@/lib/admin-utils";
+import { AdhesionFilings } from "@/components/admin/AdhesionFilings";
 import { SensitiveAdminGuard } from "@/components/admin/security/SensitiveAdminGuard";
 import { useAdminSecurity } from "@/components/admin/security/AdminSecurityProvider";
 
@@ -187,6 +188,8 @@ const Users = () => {
           </CardContent>
         </Card>
       </div>
+
+      <AdhesionFilings />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <UsersList />
