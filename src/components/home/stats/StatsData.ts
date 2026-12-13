@@ -18,9 +18,9 @@ export const defaultStats: StatsCardProps[] = [
     iconClassName: "text-green-600",
   },
   {
-    title: "Lecteurs",
+    title: "Lectures",
     value: "0",
-    description: "Lecteurs mensuels",
+    description: "Vues d'articles",
     icon: Eye,
     iconClassName: "text-purple-600",
   },
