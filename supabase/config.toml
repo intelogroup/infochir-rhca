@@ -31,3 +31,9 @@ verify_jwt = false
 
 [functions.ingest-atlas-chapter]
 verify_jwt = false
+
+# Deployed 2026-12-12 with the edge request collector; authenticated by the
+# shared x-hit-secret header instead of a JWT. Recorded here so a future
+# CLI deploy does not reset it to the default and break hit logging.
+[functions.log-request-hit]
+verify_jwt = false
