@@ -7,10 +7,7 @@ export const ResourceHints = () => {
       {/* Resource hints for fast loading */}
       <link rel="preconnect" href="https://llxzstqejdrplmxdjxlu.supabase.co" crossOrigin="" />
       <link rel="dns-prefetch" href="https://llxzstqejdrplmxdjxlu.supabase.co" />
-      <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link rel="preconnect" href="https://cdn.gpteng.co" crossOrigin="" />
-      
+
       {/* Preload critical assets */}
       <link rel="preload" href="/lovable-uploads/75589792-dc14-4d53-9aae-5796c76a3b39.png" as="image" fetchPriority="high" />
       <link rel="preload" href="/src/index.css" as="style" />

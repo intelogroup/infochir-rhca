@@ -1,6 +1,6 @@
 
 // Service Worker for InfoChir application
-const CACHE_NAME = 'infochir-cache-v10';  // Bumped to refresh SW (cross-origin bypass fix)
+const CACHE_NAME = 'infochir-cache-v11';  // Bumped: gptengineer.js removed from precache
 
 // Assets to cache immediately on install - critical path
 const CRITICAL_ASSETS = [
@@ -13,9 +13,7 @@ const CRITICAL_ASSETS = [
   // Critical hero images - preload with high priority
   '/lovable-uploads/75589792-dc14-4d53-9aae-5796c76a3b39.png',
   '/lovable-uploads/4e3c1f79-c9cc-4d01-8520-1af84d350a2a.png',
-  '/lovable-uploads/745435b6-9abc-4051-b168-cf77c96ed9a0.png',
-  // Make sure the GPT Engineer script is cached
-  'https://cdn.gpteng.co/gptengineer.js'
+  '/lovable-uploads/745435b6-9abc-4051-b168-cf77c96ed9a0.png'
 ];
 
 // Domains that should bypass the service worker completely

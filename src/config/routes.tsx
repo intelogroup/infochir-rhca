@@ -1,43 +1,62 @@
-
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layouts/MainLayout';
-import { AdminLayout } from '@/components/layouts/AdminLayout';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { AdminRouteWrapper } from '@/components/routing/AdminRouteWrapper';
+
+// Eager: the public initial path — the routes a first-time visitor lands on.
+// Privacy/Terms/Directives stay eager too: they are tiny, and the Dec 2026
+// dead-link regression guards pin their exact route elements.
 import Home from '@/pages/Home';
-import About from '@/pages/About';
 import RHCA from '@/pages/RHCA';
 import IGM from '@/pages/IGM';
 import ADC from '@/pages/ADC';
-import IndexMedicus from '@/pages/IndexMedicus';
-import Annuaire from '@/pages/Annuaire';
-import Directives from '@/pages/Directives';
-import EditorialCommittee from '@/pages/EditorialCommittee';
-import Submission from '@/pages/Submission';
-import Donate from '@/pages/Donate';
 import Adhesion from '@/pages/Adhesion';
 import Privacy from '@/pages/Privacy';
 import Terms from '@/pages/Terms';
-import Opportunities from '@/pages/Opportunities';
+import Directives from '@/pages/Directives';
 import NotFound from '@/pages/NotFound';
-import TriggerUploads from '@/pages/TriggerUploads';
 import ArticleDetail from '@/pages/articles/ArticleDetail';
 import RhcaArticleDetail from '@/pages/rhca/RhcaArticleDetail';
-import NewsletterUnsubscribe from '@/pages/NewsletterUnsubscribe';
 
-// Admin components
-import { AdminRouteWrapper } from '@/components/routing/AdminRouteWrapper';
-import AdminUsers from '@/pages/admin/Users';
-import AdminSettings from '@/pages/admin/Settings';
-import AdminAnalytics from '@/pages/admin/Analytics';
-import IndexMedicusAdmin from '@/pages/admin/IndexMedicusAdmin';
-import AdminEmailSettings from '@/pages/admin/EmailSettings';
-import AdminLogin from '@/pages/admin/Login';
-import ArticleCreate from '@/pages/admin/ArticleCreate';
-import ArticleList from '@/pages/admin/ArticleList';
-import ArticleEdit from '@/pages/admin/ArticleEdit';
-import ArticlePublish from '@/pages/admin/ArticlePublish';
-import FileManagement from '@/pages/admin/FileManagement';
-import Overview from '@/pages/admin/Overview';
+// Lazy: secondary public pages, split out of the initial bundle.
+const About = React.lazy(() => import('@/pages/About'));
+const IndexMedicus = React.lazy(() => import('@/pages/IndexMedicus'));
+const Annuaire = React.lazy(() => import('@/pages/Annuaire'));
+const EditorialCommittee = React.lazy(() => import('@/pages/EditorialCommittee'));
+const Submission = React.lazy(() => import('@/pages/Submission'));
+const Donate = React.lazy(() => import('@/pages/Donate'));
+const Opportunities = React.lazy(() => import('@/pages/Opportunities'));
+const TriggerUploads = React.lazy(() => import('@/pages/TriggerUploads'));
+const NewsletterUnsubscribe = React.lazy(() => import('@/pages/NewsletterUnsubscribe'));
+
+// Lazy: the whole admin section — public visitors never load it.
+const AdminLayout = React.lazy(() =>
+  import('@/components/layouts/AdminLayout').then((m) => ({ default: m.AdminLayout }))
+);
+const AdminLogin = React.lazy(() => import('@/pages/admin/Login'));
+const Overview = React.lazy(() => import('@/pages/admin/Overview'));
+const ArticleList = React.lazy(() => import('@/pages/admin/ArticleList'));
+const ArticleCreate = React.lazy(() => import('@/pages/admin/ArticleCreate'));
+const ArticleEdit = React.lazy(() => import('@/pages/admin/ArticleEdit'));
+const ArticlePublish = React.lazy(() => import('@/pages/admin/ArticlePublish'));
+const FileManagement = React.lazy(() => import('@/pages/admin/FileManagement'));
+const AdminUsers = React.lazy(() => import('@/pages/admin/Users'));
+const AdminAnalytics = React.lazy(() => import('@/pages/admin/Analytics'));
+const IndexMedicusAdmin = React.lazy(() => import('@/pages/admin/IndexMedicusAdmin'));
+const AdminSettings = React.lazy(() => import('@/pages/admin/Settings'));
+const AdminEmailSettings = React.lazy(() => import('@/pages/admin/EmailSettings'));
+
+const RouteFallback = () => (
+  <div className="flex min-h-[40vh] items-center justify-center">
+    <LoadingSpinner size="lg" />
+  </div>
+);
+
+// Wrap a lazy route element in its own Suspense boundary.
+const L = ({ children }: { children: React.ReactNode }) => (
+  <Suspense fallback={<RouteFallback />}>{children}</Suspense>
+);
 
 export const AppRoutes = () => {
   return (
@@ -45,7 +64,7 @@ export const AppRoutes = () => {
       {/* Public Routes wrapped in MainLayout */}
       <Route path="/" element={<MainLayout />}>
         <Route index element={<Home />} />
-        <Route path="about" element={<About />} />
+        <Route path="about" element={<L><About /></L>} />
         <Route path="rhca" element={<RHCA />} />
         <Route path="igm" element={<IGM />} />
         <Route path="adc" element={<ADC />} />
@@ -53,22 +72,22 @@ export const AppRoutes = () => {
             everyone uses, /adch is the acronym on the documents. */}
         <Route path="atlas" element={<ADC />} />
         <Route path="adch" element={<ADC />} />
-        <Route path="index-medicus" element={<IndexMedicus />} />
-        <Route path="annuaire" element={<Annuaire />} />
+        <Route path="index-medicus" element={<L><IndexMedicus /></L>} />
+        <Route path="annuaire" element={<L><Annuaire /></L>} />
         <Route path="directives" element={<Directives />} />
         {/* Aliases for the per-publication directives URLs that sidebars
             linked to for years — they must never land on the 404 page. */}
         <Route path="rhca/directives" element={<Directives />} />
         <Route path="igm/directives" element={<Directives />} />
         <Route path="atlas/directives" element={<Directives />} />
-        <Route path="editorial-committee" element={<EditorialCommittee />} />
-        <Route path="submission" element={<Submission />} />
-        <Route path="donate" element={<Donate />} />
+        <Route path="editorial-committee" element={<L><EditorialCommittee /></L>} />
+        <Route path="submission" element={<L><Submission /></L>} />
+        <Route path="donate" element={<L><Donate /></L>} />
         <Route path="adhesion" element={<Adhesion />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="terms" element={<Terms />} />
-        <Route path="opportunities" element={<Opportunities />} />
-        <Route path="trigger-uploads" element={<TriggerUploads />} />
+        <Route path="opportunities" element={<L><Opportunities /></L>} />
+        <Route path="trigger-uploads" element={<L><TriggerUploads /></L>} />
         <Route path="articles/:id" element={<ArticleDetail />} />
         {/* Shareable deep links for each publication type */}
         <Route path="rhca/articles/:id" element={<RhcaArticleDetail />} />
@@ -77,15 +96,16 @@ export const AppRoutes = () => {
         <Route path="adc/chapters/:id" element={<ArticleDetail />} />
         <Route path="atlas/chapters/:id" element={<ArticleDetail />} />
         <Route path="index-medicus/articles/:id" element={<ArticleDetail />} />
-        <Route path="newsletter/unsubscribe" element={<NewsletterUnsubscribe />} />
+        <Route path="newsletter/unsubscribe" element={<L><NewsletterUnsubscribe /></L>} />
       </Route>
 
       {/* Admin Login Route (no sidebar) */}
-      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/admin/login" element={<L><AdminLogin /></L>} />
 
-      {/* Admin Routes with AdminLayout (includes sidebar) */}
+      {/* Admin Routes with AdminLayout (includes sidebar).
+          AdminRouteWrapper already provides a Suspense boundary inside. */}
       <Route path="/admin/*" element={
-        <AdminRouteWrapper component={AdminLayout}>
+        <AdminRouteWrapper component={AdminLayout as React.ComponentType}>
           <AdminLayout />
         </AdminRouteWrapper>
       }>
