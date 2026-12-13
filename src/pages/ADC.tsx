@@ -14,10 +14,14 @@ import { MembershipBanner } from "@/components/shared/MembershipBanner";
 import { ADCAddendum } from '@/components/adc/ADCAddendum';
 import { ADCMission } from '@/components/adc/ADCMission';
 import { ADCSubmission } from '@/components/adc/ADCSubmission';
-import { ChaptersGrid } from '@/components/atlas/ChaptersGrid';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { AtlasTableOfContents } from '@/components/atlas/AtlasTableOfContents';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
+
+// The atlas chapter machinery is the heavy part of this page — split it out
+// of the initial bundle; the page shell (header, mission, submission) stays.
+const ChaptersGrid = React.lazy(() => import('@/components/atlas/ChaptersGrid'));
+const AtlasTableOfContents = React.lazy(() => import('@/components/atlas/AtlasTableOfContents'));
 import { SEO, collectionPageSchema } from "@/components/seo/SEO";
 
 const logger = createLogger('ADCPage');
@@ -84,7 +88,9 @@ const ADC = () => {
                     </DialogTitle>
                   </DialogHeader>
                   <div className="mt-4">
-                    <AtlasTableOfContents />
+                    <React.Suspense fallback={<LoadingSpinner size="md" />}>
+                      <AtlasTableOfContents />
+                    </React.Suspense>
                   </div>
                 </DialogContent>
               </Dialog>
@@ -96,7 +102,9 @@ const ADC = () => {
 
           <section id="adc-content" className="mt-12">
             <ErrorBoundary name="AtlasChaptersGrid">
-              <ChaptersGrid />
+              <React.Suspense fallback={<LoadingSpinner size="lg" />}>
+                <ChaptersGrid />
+              </React.Suspense>
             </ErrorBoundary>
           </section>
 
