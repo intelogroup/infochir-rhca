@@ -9,6 +9,7 @@ import { motion } from "framer-motion";
 import { z } from "zod";
 import { createLogger } from "@/lib/error-logger";
 import { supabase } from "@/integrations/supabase/client";
+import { trackConversion } from "@/lib/analytics/track";
 
 // Create a logger for this component
 const logger = createLogger("NewsletterSubscribeFooter");
@@ -184,6 +185,12 @@ export const NewsletterSubscribeFooter = () => {
         }
       }
       
+      // A completed signup is a conversion, like a contact message or a
+      // donation — count it so the conversion metric covers all three.
+      if (!data?.existingSubscription) {
+        void trackConversion('newsletter_signup');
+      }
+
       return { success: true, data };
     } catch (error: any) {
       logger.error("Newsletter subscription error:", error);

@@ -61,7 +61,7 @@ const ArticleDetail = () => {
         // Map to Article type
         const article: Article = {
           id: data.id,
-          title: data.title,
+          title: data.title ?? "",
           abstract: data.abstract,
           authors: Array.isArray(data.authors) ? data.authors : [],
           publicationDate: data.publication_date,
