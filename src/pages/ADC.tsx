@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { MainLayout } from "@/components/layouts/MainLayout";
 import { ErrorBoundary } from '@/components/error-boundary/ErrorBoundary';
 import { useNavigate } from 'react-router-dom';
@@ -20,8 +21,8 @@ import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 // The atlas chapter machinery is the heavy part of this page — split it out
 // of the initial bundle; the page shell (header, mission, submission) stays.
-const ChaptersGrid = React.lazy(() => import('@/components/atlas/ChaptersGrid'));
-const AtlasTableOfContents = React.lazy(() => import('@/components/atlas/AtlasTableOfContents'));
+const ChaptersGrid = lazyWithRetry(() => import('@/components/atlas/ChaptersGrid'));
+const AtlasTableOfContents = lazyWithRetry(() => import('@/components/atlas/AtlasTableOfContents'));
 import { SEO, collectionPageSchema } from "@/components/seo/SEO";
 
 const logger = createLogger('ADCPage');
