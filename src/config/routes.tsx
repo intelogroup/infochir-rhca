@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layouts/MainLayout';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { AdminRouteWrapper } from '@/components/routing/AdminRouteWrapper';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 
 // Eager: the public initial path — the routes a first-time visitor lands on.
 // Privacy/Terms/Directives stay eager too: they are tiny, and the Dec 2026
@@ -20,32 +21,32 @@ import ArticleDetail from '@/pages/articles/ArticleDetail';
 import RhcaArticleDetail from '@/pages/rhca/RhcaArticleDetail';
 
 // Lazy: secondary public pages, split out of the initial bundle.
-const About = React.lazy(() => import('@/pages/About'));
-const IndexMedicus = React.lazy(() => import('@/pages/IndexMedicus'));
-const Annuaire = React.lazy(() => import('@/pages/Annuaire'));
-const EditorialCommittee = React.lazy(() => import('@/pages/EditorialCommittee'));
-const Submission = React.lazy(() => import('@/pages/Submission'));
-const Donate = React.lazy(() => import('@/pages/Donate'));
-const Opportunities = React.lazy(() => import('@/pages/Opportunities'));
-const TriggerUploads = React.lazy(() => import('@/pages/TriggerUploads'));
-const NewsletterUnsubscribe = React.lazy(() => import('@/pages/NewsletterUnsubscribe'));
+const About = lazyWithRetry(() => import('@/pages/About'));
+const IndexMedicus = lazyWithRetry(() => import('@/pages/IndexMedicus'));
+const Annuaire = lazyWithRetry(() => import('@/pages/Annuaire'));
+const EditorialCommittee = lazyWithRetry(() => import('@/pages/EditorialCommittee'));
+const Submission = lazyWithRetry(() => import('@/pages/Submission'));
+const Donate = lazyWithRetry(() => import('@/pages/Donate'));
+const Opportunities = lazyWithRetry(() => import('@/pages/Opportunities'));
+const TriggerUploads = lazyWithRetry(() => import('@/pages/TriggerUploads'));
+const NewsletterUnsubscribe = lazyWithRetry(() => import('@/pages/NewsletterUnsubscribe'));
 
 // Lazy: the whole admin section — public visitors never load it.
-const AdminLayout = React.lazy(() =>
+const AdminLayout = lazyWithRetry(() =>
   import('@/components/layouts/AdminLayout').then((m) => ({ default: m.AdminLayout }))
 );
-const AdminLogin = React.lazy(() => import('@/pages/admin/Login'));
-const Overview = React.lazy(() => import('@/pages/admin/Overview'));
-const ArticleList = React.lazy(() => import('@/pages/admin/ArticleList'));
-const ArticleCreate = React.lazy(() => import('@/pages/admin/ArticleCreate'));
-const ArticleEdit = React.lazy(() => import('@/pages/admin/ArticleEdit'));
-const ArticlePublish = React.lazy(() => import('@/pages/admin/ArticlePublish'));
-const FileManagement = React.lazy(() => import('@/pages/admin/FileManagement'));
-const AdminUsers = React.lazy(() => import('@/pages/admin/Users'));
-const AdminAnalytics = React.lazy(() => import('@/pages/admin/Analytics'));
-const IndexMedicusAdmin = React.lazy(() => import('@/pages/admin/IndexMedicusAdmin'));
-const AdminSettings = React.lazy(() => import('@/pages/admin/Settings'));
-const AdminEmailSettings = React.lazy(() => import('@/pages/admin/EmailSettings'));
+const AdminLogin = lazyWithRetry(() => import('@/pages/admin/Login'));
+const Overview = lazyWithRetry(() => import('@/pages/admin/Overview'));
+const ArticleList = lazyWithRetry(() => import('@/pages/admin/ArticleList'));
+const ArticleCreate = lazyWithRetry(() => import('@/pages/admin/ArticleCreate'));
+const ArticleEdit = lazyWithRetry(() => import('@/pages/admin/ArticleEdit'));
+const ArticlePublish = lazyWithRetry(() => import('@/pages/admin/ArticlePublish'));
+const FileManagement = lazyWithRetry(() => import('@/pages/admin/FileManagement'));
+const AdminUsers = lazyWithRetry(() => import('@/pages/admin/Users'));
+const AdminAnalytics = lazyWithRetry(() => import('@/pages/admin/Analytics'));
+const IndexMedicusAdmin = lazyWithRetry(() => import('@/pages/admin/IndexMedicusAdmin'));
+const AdminSettings = lazyWithRetry(() => import('@/pages/admin/Settings'));
+const AdminEmailSettings = lazyWithRetry(() => import('@/pages/admin/EmailSettings'));
 
 const RouteFallback = () => (
   <div className="flex min-h-[40vh] items-center justify-center">

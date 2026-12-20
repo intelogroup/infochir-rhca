@@ -20,20 +20,36 @@ const flush = () => {
   if (flushed) return;
   flushed = true;
   if (Object.keys(collected).length === 0) return;
-  void (async () => {
-    try {
-      await supabase.from('performance_metrics').insert({
+  // Send with keepalive, straight to PostgREST. This runs while the page
+  // is unloading (pagehide / tab hidden), where browsers cancel ordinary
+  // in-flight requests — the supabase-js insert here was silently lost
+  // for most page views (44 rows in the week after this collector
+  // shipped, against ~20 human pageviews a day; two fully silent days
+  // on 2026-12-19/20). keepalive lets the request outlive the page.
+  try {
+    void fetch(`${supabase.supabaseUrl}/rest/v1/performance_metrics`, {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        apikey: supabase.supabaseKey,
+        Authorization: `Bearer ${supabase.supabaseKey}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      },
+      body: JSON.stringify({
         session_id: getSessionId(),
         page_url: window.location.href.slice(0, 2000),
         route: window.location.pathname.slice(0, 500),
         user_agent: navigator.userAgent.slice(0, 500),
         screen_size: `${window.innerWidth}x${window.innerHeight}`,
         web_vitals: collected,
-      });
-    } catch {
+      }),
+    }).catch(() => {
       // Swallow — never break the app
-    }
-  })();
+    });
+  } catch {
+    // Swallow — never break the app
+  }
 };
 
 export const initWebVitals = () => {
