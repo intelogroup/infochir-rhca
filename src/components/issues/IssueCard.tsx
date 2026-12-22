@@ -8,6 +8,7 @@ import { fr } from "date-fns/locale";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { useState } from "react";
 import { DocumentModal } from "@/components/shared/DocumentModal";
+import { buildDownloadHopUrl } from "@/lib/analytics/download-hop";
 
 interface IssueCardProps {
   id: string;
@@ -44,7 +45,7 @@ export const IssueCard = ({
       return;
     }
     
-    window.open(pdfUrl, '_blank');
+    window.open(buildDownloadHopUrl(pdfUrl, id), '_blank');
     toast.success("Ouverture du PDF...");
   };
 

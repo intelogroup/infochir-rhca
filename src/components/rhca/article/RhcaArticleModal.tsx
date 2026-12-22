@@ -11,6 +11,7 @@ import {
   FileText, Download, Quote, Eye, ExternalLink 
 } from "lucide-react";
 import { CardActions } from "../card/CardActions";
+import { buildDownloadHopUrl } from "@/lib/analytics/download-hop";
 import { toast } from "sonner";
 import type { RhcaArticle } from "../types";
 
@@ -36,7 +37,7 @@ export const RhcaArticleModal: React.FC<RhcaArticleModalProps> = ({
       toast.error("Le PDF n'est pas disponible");
       return;
     }
-    window.open(pdfUrl, '_blank');
+    window.open(buildDownloadHopUrl(pdfUrl, article.id), '_blank');
   };
 
   return (
