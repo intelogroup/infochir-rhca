@@ -20,7 +20,7 @@ export const defaultStats: StatsCardProps[] = [
   {
     title: "Lectures",
     value: "0",
-    description: "Vues d'articles",
+    description: "Total lectures",
     icon: Eye,
     iconClassName: "text-purple-600",
   },
