@@ -5,6 +5,7 @@ import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { createLogger } from "@/lib/error-logger";
+import { buildDownloadHopUrl } from "@/lib/analytics/download-hop";
 
 const logger = createLogger('OpenAction');
 
@@ -32,8 +33,8 @@ export const OpenAction: React.FC<OpenActionProps> = ({
     }
     
     try {
-      // Open PDF in new tab
-      window.open(pdfUrl, '_blank');
+      // Open PDF in new tab (through the download hop, so the open is counted)
+      window.open(buildDownloadHopUrl(pdfUrl, id), '_blank');
       
       // Update view count in the database using RPC
       try {

@@ -37,3 +37,6 @@ verify_jwt = false
 # CLI deploy does not reset it to the default and break hit logging.
 [functions.log-request-hit]
 verify_jwt = false
+
+[functions.log-download-hit]
+verify_jwt = false
